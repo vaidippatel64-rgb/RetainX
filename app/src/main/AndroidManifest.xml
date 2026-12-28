@@ -47,7 +47,7 @@
         <activity-alias
             android:name=".VaultLauncherAlias"
             android:targetActivity=".MainActivity"
-            android:label="CurveGuard Vault"
+            android:label="RetainX Vault"
             android:icon="@mipmap/ic_vault_launcher"
             android:roundIcon="@mipmap/ic_vault_launcher_round"
             android:exported="true">

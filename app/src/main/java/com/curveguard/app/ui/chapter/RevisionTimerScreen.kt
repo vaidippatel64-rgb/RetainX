@@ -131,7 +131,7 @@ fun RevisionTimerScreen(
             ActiveFocusSessionStore.startOrUpdate(
                 chapterId = ch.id,
                 chapterTitle = ch.title,
-                subjectName = subject?.name ?: "CurveGuard Study",
+                subjectName = subject?.name ?: "RetainX Study",
                 remainingSeconds = remainingSeconds,
                 isRunning = isRunning
             )

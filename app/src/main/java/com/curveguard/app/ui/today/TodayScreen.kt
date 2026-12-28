@@ -271,7 +271,7 @@ fun TodayScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = if (isImpDay) "★ IMP DAY · CurveGuard AI" else "CurveGuard AI Monitor",
+                                    text = if (isImpDay) "★ IMP DAY · RetainX AI" else "RetainX AI Monitor",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = CurveColors.GoldLight
                                 )
@@ -318,7 +318,7 @@ fun TodayScreen(
                 item {
                     Luxury3DCard(isGoldAccent = true) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Welcome to CurveGuard — Fresh Setup", style = MaterialTheme.typography.titleMedium)
+                            Text("Welcome to RetainX — Fresh Setup", style = MaterialTheme.typography.titleMedium)
                             Text(
                                 "Start your personal forgetting-curve countdown by adding your Syllabus / PYQ PDFs or logging any chapter you finished today in Vault.",
                                 style = MaterialTheme.typography.bodySmall

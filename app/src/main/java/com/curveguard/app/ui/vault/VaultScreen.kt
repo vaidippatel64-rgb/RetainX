@@ -188,7 +188,7 @@ fun VaultScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "CURVEGUARD VAULT",
+                                    text = "RETAINX VAULT",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = CurveColors.GoldLight,
                                     fontWeight = FontWeight.Bold

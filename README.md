@@ -37,8 +37,6 @@
 Grab the latest signed APK from [**GitHub Releases (v1.1.0)**](https://github.com/vaidippatel64-rgb/RetainX/releases/latest).
 
 > **Note about Android download warnings:** Chrome and Android show *"File might be harmful"* for **every** `.apk` downloaded outside the Google Play Store. RetainX is open source and requests alarm/overlay/usage-stats permissions only for its reminder alarms, floating AI orb, and distraction shield. Tap **Download anyway**, then **More details → Install anyway** if Play Protect asks.
->
-> *The v1.1.0 APK asset is still labeled `CurveGuard` on the launcher icon (`com.curveguard.app`); the next app build will carry the RetainX display name.*
 
 Each student gets a **fresh, private local database** — insert your own exam dates, syllabus PDFs, PYQ PDFs, and (optionally) your own free Google AI Studio API key in **Settings**.
 

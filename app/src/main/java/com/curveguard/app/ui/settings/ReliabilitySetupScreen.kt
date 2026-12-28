@@ -105,7 +105,7 @@ fun ReliabilitySetupScreen(
         ) {
             item {
                 Text(
-                    "Grant these 5 Android 15 permissions so CurveGuard's lock-screen alarms and Level 3 floating overdue overlays never get silenced by Vivo Funtouch OS.",
+                    "Grant these 5 Android 15 permissions so RetainX's lock-screen alarms and Level 3 floating overdue overlays never get silenced by Vivo Funtouch OS.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

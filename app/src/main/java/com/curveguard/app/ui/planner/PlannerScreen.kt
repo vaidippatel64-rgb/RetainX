@@ -325,7 +325,7 @@ fun PlannerScreen(
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = CurveColors.AmberImp)
                             Text("No Fixed Exam Dates Set Yet", style = MaterialTheme.typography.titleLarge)
                             Text(
-                                "Go to Subjects, open any subject (or import your syllabus PDF), and set your exam date. CurveGuard will instantly build your day-by-day 0→100 roadmap across all subjects!",
+                                "Go to Subjects, open any subject (or import your syllabus PDF), and set your exam date. RetainX will instantly build your day-by-day 0→100 roadmap across all subjects!",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Button(onClick = onOpenSubjects, shape = RoundedCornerShape(12.dp)) {
