@@ -61,10 +61,18 @@ Each student gets a **fresh, private local database** — insert your own exam d
 
 ### Android App
 
-<div align="center">
-  <img src="docs/screenshots/android-subject-detail.png" alt="RetainX Android Subject Detail" width="320" />
-  <br /><sub><b>Subject Detail &amp; Exam Mode</b> — Fixed exam date buffer, Syllabus PDF, PYQ 80/20 analyzer, weightage tags &amp; Undo support</sub>
-</div>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/android-planner.png" alt="RetainX Android Planner App" width="290" />
+      <br /><sub><b>Planner App</b> — Hourly quiet hours, RetainX AI Monitor, low-energy mode &amp; due revisions</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/android-vault.png" alt="RetainX Android Vault App" width="290" />
+      <br /><sub><b>Vault App</b> — Live forgetting-curve countdowns, average memory &amp; revision timetable</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
