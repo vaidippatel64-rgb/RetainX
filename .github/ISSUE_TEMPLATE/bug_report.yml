@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a crash, reminder issue, or UI bug in RetainX.
+title: "[Bug]: "
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **RetainX**! Please share a few quick details so the issue can be reproduced and fixed fast.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly.
+      placeholder: e.g., Revision alarm didn't ring at the scheduled time...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open RetainX Vault
+        2. Tap '...'
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RetainX Version
+      placeholder: e.g., v1.2.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone model & Android version
+      placeholder: e.g., Vivo I2219, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or extra context
+      description: Optional — drag & drop screenshots here.

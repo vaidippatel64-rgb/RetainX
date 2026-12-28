@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,11 +60,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.curveguard.app.AppContainer
 import com.curveguard.app.data.local.AppSettings
+import com.curveguard.app.domain.FlashcardBuilder
 import com.curveguard.app.domain.ForgettingCurveEngine
 import com.curveguard.app.overlay.ActiveFocusSessionStore
 import com.curveguard.app.overlay.HoverAgentOverlayService
@@ -105,6 +108,14 @@ fun RevisionTimerScreen(
     var isRunning by remember { mutableStateOf(true) }
     var showRecallGate by remember { mutableStateOf(false) }
     var activeTab by remember { mutableIntStateOf(0) }
+    var cardIndex by remember { mutableIntStateOf(0) }
+    var isFlipped by remember { mutableStateOf(false) }
+    var gotItCount by remember { mutableIntStateOf(0) }
+    var reviewedCount by remember { mutableIntStateOf(0) }
+
+    val flashcards = remember(ch, impQuestions) {
+        if (ch != null) FlashcardBuilder.buildCards(ch, impQuestions) else emptyList()
+    }
 
     LaunchedEffect(settings.defaultRevisionTimerMinutes) {
         if (!initializedFromSettings) {
@@ -246,7 +257,8 @@ fun RevisionTimerScreen(
 
                 // Quick Timer Duration Adjusters (default 10m, increasable anytime!)
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
@@ -254,7 +266,7 @@ fun RevisionTimerScreen(
                             remainingSeconds = max(60, remainingSeconds - 300)
                         },
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("-5 min") }
+                    ) { Text("-5 min", maxLines = 1) }
 
                     OutlinedButton(
                         onClick = {
@@ -262,7 +274,7 @@ fun RevisionTimerScreen(
                             totalSecondsConfigured += 300
                         },
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("+5 min") }
+                    ) { Text("+5 min", maxLines = 1) }
 
                     OutlinedButton(
                         onClick = {
@@ -270,7 +282,27 @@ fun RevisionTimerScreen(
                             totalSecondsConfigured += 600
                         },
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("+10 min") }
+                    ) { Text("+10 min", maxLines = 1) }
+
+                    Button(
+                        onClick = {
+                            totalSecondsConfigured = 120
+                            remainingSeconds = 120
+                            isRunning = true
+                            activeTab = 0
+                            cardIndex = 0
+                            isFlipped = false
+                            gotItCount = 0
+                            reviewedCount = 0
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CurveColors.GoldChampagne.copy(alpha = 0.22f),
+                            contentColor = CurveColors.ObsidianBlack
+                        )
+                    ) {
+                        Text("⚡ 2m Flashcards", maxLines = 1, fontWeight = FontWeight.Bold)
+                    }
                 }
 
                 Row(
@@ -304,7 +336,7 @@ fun RevisionTimerScreen(
                     }
                 }
 
-                // Study Aid Drawer: IMP Questions & Formula Notes
+                // Study Aid Drawer: Active Recall Flashcards, IMP Questions & Formula Notes
                 Surface(
                     color = CurveColors.SurfaceCard,
                     shape = RoundedCornerShape(16.dp),
@@ -315,16 +347,155 @@ fun RevisionTimerScreen(
                             Tab(
                                 selected = activeTab == 0,
                                 onClick = { activeTab = 0 },
-                                text = { Text("🔥 IMP Questions (${impQuestions.size})") }
+                                text = { Text("⚡ Cards (${flashcards.size})", maxLines = 1, overflow = TextOverflow.Ellipsis) }
                             )
                             Tab(
                                 selected = activeTab == 1,
                                 onClick = { activeTab = 1 },
-                                text = { Text("Formula Notes") }
+                                text = { Text("🔥 IMP (${impQuestions.size})", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            )
+                            Tab(
+                                selected = activeTab == 2,
+                                onClick = { activeTab = 2 },
+                                text = { Text("Notes", maxLines = 1) }
                             )
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         if (activeTab == 0) {
+                            if (reviewedCount > 0) {
+                                Surface(
+                                    color = CurveColors.GoldChampagne.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        "Recall Quiz: $gotItCount / $reviewedCount recalled",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = CurveColors.GoldDeep,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                            }
+                            if (cardIndex >= flashcards.size) {
+                                Luxury3DCard(isGoldAccent = true) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            "Deck Complete!",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            "You recalled $gotItCount of $reviewedCount card(s). Tap Finish & Rate Recall when ready.",
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        OutlinedButton(
+                                            onClick = {
+                                                cardIndex = 0
+                                                isFlipped = false
+                                                gotItCount = 0
+                                                reviewedCount = 0
+                                            },
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Text("Restart Deck")
+                                        }
+                                    }
+                                }
+                            } else {
+                                val card = flashcards[cardIndex]
+                                Luxury3DCard(
+                                    isGoldAccent = card.isImp,
+                                    onClick = { isFlipped = !isFlipped }
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                card.badge,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (card.isImp) CurveColors.AmberImp else CurveColors.GoldDeep,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                "Card ${cardIndex + 1}/${flashcards.size}",
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                        Text(
+                                            card.prompt,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        if (isFlipped) {
+                                            Surface(
+                                                color = CurveColors.SurfaceElevated,
+                                                shape = RoundedCornerShape(10.dp),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Text(
+                                                    card.answer,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    modifier = Modifier.padding(10.dp)
+                                                )
+                                            }
+                                        } else {
+                                            Text(
+                                                "Tap to reveal answer",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = CurveColors.GoldDeep
+                                            )
+                                        }
+                                    }
+                                }
+                                if (isFlipped) {
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                reviewedCount++
+                                                cardIndex++
+                                                isFlipped = false
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Text("Needs Review", color = CurveColors.RedCritical)
+                                        }
+                                        Button(
+                                            onClick = {
+                                                gotItCount++
+                                                reviewedCount++
+                                                cardIndex++
+                                                isFlipped = false
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(12.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = CurveColors.EmeraldMastered,
+                                                contentColor = Color.White
+                                            )
+                                        ) {
+                                            Text("Got It ✓", fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                        } else if (activeTab == 1) {
                             if (impQuestions.isEmpty()) {
                                 Text(
                                     "No PYQ IMP questions linked to this chapter yet. Review your textbook concepts & derivations.",
@@ -400,6 +571,20 @@ fun RevisionTimerScreen(
                             "Your answer updates the forgetting curve and schedules the next reminder automatically.",
                             style = MaterialTheme.typography.bodySmall
                         )
+                        if (reviewedCount > 0) {
+                            Surface(
+                                color = CurveColors.GoldChampagne.copy(alpha = 0.18f),
+                                shape = RoundedCornerShape(999.dp)
+                            ) {
+                                Text(
+                                    "Flashcard check: $gotItCount / $reviewedCount got it",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = CurveColors.GoldDeep,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
 
                         val ratingOptions = listOf(
                             Triple(ForgettingCurveEngine.RATING_FORGOT, "Forgot (Restart Curve)", CurveColors.RedCritical),

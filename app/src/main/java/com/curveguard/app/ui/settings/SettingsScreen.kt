@@ -1,6 +1,7 @@
 package com.curveguard.app.ui.settings
 
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -53,10 +54,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.curveguard.app.AppContainer
+import com.curveguard.app.BuildConfig
 import com.curveguard.app.ai.GeminiApiClient
 import com.curveguard.app.data.local.AppSettings
 import com.curveguard.app.overlay.AiQuickSheetActivity
 import com.curveguard.app.overlay.HoverAgentOverlayService
+import com.curveguard.app.sync.AppUpdateInfo
 import com.curveguard.app.ui.components.Luxury3DCard
 import com.curveguard.app.ui.components.ObsidianGold3DCard
 import com.curveguard.app.ui.components.PermissionHelper
@@ -81,6 +84,9 @@ fun SettingsScreen(
     var discoveredModels by remember { mutableStateOf(GeminiApiClient.RECOMMENDED_MODELS) }
     var aiStatusMsg by remember { mutableStateOf<String?>(null) }
     var backupMsg by remember { mutableStateOf<String?>(null) }
+    var updateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
+    var updateStatusMsg by remember { mutableStateOf<String?>(null) }
+    var checkingUpdate by remember { mutableStateOf(false) }
 
     var cloudUrlInput by remember(settings.cloudSyncUrl) { mutableStateOf(settings.cloudSyncUrl) }
     var cloudCodeInput by remember(settings.cloudSyncCode) { mutableStateOf(settings.cloudSyncCode) }
@@ -511,6 +517,77 @@ fun SettingsScreen(
                         }
                         backupMsg?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = CurveColors.EmeraldMastered)
+                        }
+                    }
+                }
+            }
+
+            // App Version & GitHub Releases Update Checker
+            item {
+                Luxury3DCard(isGoldAccent = updateInfo != null) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = CurveColors.GoldDeep)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("App Version & Updates", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "Installed: RetainX v${BuildConfig.VERSION_NAME}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(
+                                onClick = {
+                                    if (checkingUpdate) return@Button
+                                    checkingUpdate = true
+                                    updateStatusMsg = "Checking GitHub Releases..."
+                                    scope.launch {
+                                        container.appUpdateChecker.checkForUpdate(
+                                            currentVersion = BuildConfig.VERSION_NAME,
+                                            forceRefresh = true
+                                        ).onSuccess { found ->
+                                            updateInfo = found
+                                            updateStatusMsg = if (found != null) {
+                                                "v${found.latestVersion} ready!"
+                                            } else {
+                                                "You're up to date (v${BuildConfig.VERSION_NAME})."
+                                            }
+                                        }.onFailure { err ->
+                                            updateStatusMsg = "Update check failed: ${err.message}"
+                                        }
+                                        checkingUpdate = false
+                                    }
+                                },
+                                enabled = !checkingUpdate,
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = CurveColors.ObsidianBlack,
+                                    contentColor = CurveColors.GoldLight
+                                )
+                            ) {
+                                Text(if (checkingUpdate) "Checking..." else "Check for Updates")
+                            }
+                            updateInfo?.let { upd ->
+                                OutlinedButton(
+                                    onClick = {
+                                        runCatching {
+                                            val url = upd.apkDownloadUrl ?: upd.releaseUrl
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Download APK")
+                                }
+                            }
+                        }
+                        updateStatusMsg?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (updateInfo != null) CurveColors.GoldDeep else CurveColors.EmeraldMastered
+                            )
                         }
                     }
                 }

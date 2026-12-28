@@ -1,6 +1,7 @@
 package com.curveguard.app.ui.today
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.curveguard.app.AppContainer
+import com.curveguard.app.BuildConfig
 import com.curveguard.app.ai.ChapterFuzzyMatcher
 import com.curveguard.app.ai.StudySnapshot
 import com.curveguard.app.data.local.AcademicDeadlineEntity
@@ -88,10 +90,13 @@ import com.curveguard.app.data.local.DeadlineCategory
 import com.curveguard.app.data.local.PlannedTaskEntity
 import com.curveguard.app.data.local.PlannedTaskType
 import com.curveguard.app.data.local.SubjectEntity
+import com.curveguard.app.domain.ExamReadinessCalculator
 import com.curveguard.app.domain.ForgettingCurveEngine
 import com.curveguard.app.domain.HourSlotStatus
 import com.curveguard.app.domain.QuietHoursEngine
 import com.curveguard.app.overlay.AiQuickSheetActivity
+import com.curveguard.app.sync.AppUpdateInfo
+import com.curveguard.app.ui.components.ExamReadinessRing
 import com.curveguard.app.ui.components.Luxury3DCard
 import com.curveguard.app.ui.components.ObsidianGold3DCard
 import com.curveguard.app.ui.components.PermissionHelper
@@ -178,7 +183,18 @@ fun TodayScreen(
     var showQuickLogDialog by remember { mutableStateOf(false) }
     var showAddDeadlineDialog by remember { mutableStateOf(false) }
     var swapDialogTask by remember { mutableStateOf<PlannedTaskEntity?>(null) }
+    var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
+    var updateDismissed by remember { mutableStateOf(false) }
     val lowEnergyToday = settings.lowEnergyEpochDay == todayEpoch
+
+    val overallReadiness = remember(subjects, chapters, now) {
+        ExamReadinessCalculator.computeOverallReadiness(subjects, chapters, now)
+    }
+
+    LaunchedEffect(Unit) {
+        container.appUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
+            .onSuccess { upd -> availableUpdate = upd }
+    }
 
     Scaffold(
         containerColor = CurveColors.CreamCanvas,
@@ -199,6 +215,50 @@ fun TodayScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // 0. GitHub Releases In-App Update Banner
+            val upd = availableUpdate
+            if (upd != null && !updateDismissed) {
+                item {
+                    Luxury3DCard(isGoldAccent = true) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = CurveColors.GoldDeep)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "RetainX v${upd.latestVersion} available",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "Tap Download to grab the latest APK from GitHub Releases.",
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                            TextButton(onClick = { updateDismissed = true }) {
+                                Text("Later")
+                            }
+                            Button(
+                                onClick = {
+                                    runCatching {
+                                        val url = upd.apkDownloadUrl ?: upd.releaseUrl
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = CurveColors.ObsidianBlack,
+                                    contentColor = CurveColors.GoldLight
+                                )
+                            ) {
+                                Text("Download")
+                            }
+                        }
+                    }
+                }
+            }
+
             // 1. Pinned Interactive Today's Hours & Live Quiet Bar
             item {
                 TodayHoursBar(
@@ -218,6 +278,46 @@ fun TodayScreen(
                         scope.launch { repo.clearTodayOverrides(todayEpoch) }
                     }
                 )
+            }
+
+            // 1b. Compact Exam Readiness Summary Card
+            if (subjects.isNotEmpty()) {
+                item {
+                    Luxury3DCard(
+                        isGoldAccent = true,
+                        onClick = onOpenSubjects
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ExamReadinessRing(
+                                scorePercent = overallReadiness.scorePercent,
+                                tier = overallReadiness.tier,
+                                size = 48.dp,
+                                strokeWidth = 5.dp
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "Exam Readiness: ${overallReadiness.scorePercent}%",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                val detail = overallReadiness.lowestSubjectName?.let { lowest ->
+                                    "Needs focus: $lowest (${overallReadiness.lowestSubjectScore}%) · ${overallReadiness.totalOverdueCount} due"
+                                } ?: "${overallReadiness.totalOverdueCount} overdue across subjects"
+                                Text(
+                                    detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Text("View →", color = CurveColors.GoldDeep, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
 
             // 2. Vivo / Android 15 Reliability Banner

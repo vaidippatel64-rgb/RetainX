@@ -63,7 +63,11 @@ import com.curveguard.app.ai.ParsedSyllabusSubject
 import com.curveguard.app.ai.SyllabusParseResult
 import com.curveguard.app.data.local.ChapterStatus
 import com.curveguard.app.data.local.SubjectEntity
+import com.curveguard.app.domain.ExamReadinessCalculator
+import com.curveguard.app.domain.SubjectReadiness
+import com.curveguard.app.ui.components.ExamReadinessRing
 import com.curveguard.app.ui.components.Luxury3DCard
+import com.curveguard.app.ui.components.ObsidianGold3DCard
 import com.curveguard.app.ui.theme.CurveColors
 import com.curveguard.app.ui.today.ImpBadge
 import kotlinx.coroutines.launch
@@ -82,6 +86,15 @@ fun SubjectsScreen(
     val subjects by repo.subjectsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val chapters by repo.chaptersFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val today = LocalDate.now().toEpochDay()
+    val now = System.currentTimeMillis()
+    val overallReadiness = remember(subjects, chapters, now) {
+        ExamReadinessCalculator.computeOverallReadiness(subjects, chapters, now)
+    }
+    val readinessBySubject = remember(subjects, chapters, now) {
+        subjects.associate { s ->
+            s.id to ExamReadinessCalculator.computeSubjectReadiness(s.id, chapters, now)
+        }
+    }
 
     var showAddSubject by remember { mutableStateOf(false) }
     var isParsingPdf by remember { mutableStateOf(false) }
@@ -218,11 +231,52 @@ fun SubjectsScreen(
                     }
                 }
             } else {
+                item {
+                    ObsidianGold3DCard {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            ExamReadinessRing(
+                                scorePercent = overallReadiness.scorePercent,
+                                tier = overallReadiness.tier,
+                                size = 62.dp,
+                                strokeWidth = 6.dp,
+                                trackColor = Color(0x33FFFFFF),
+                                labelColor = CurveColors.IvoryOnDark
+                            )
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    "Overall Exam Readiness",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = CurveColors.IvoryOnDark,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "45% syllabus coverage · 55% live forgetting-curve memory",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = CurveColors.GoldLight
+                                )
+                                overallReadiness.lowestSubjectName?.let { lowestName ->
+                                    Text(
+                                        "Needs focus: $lowestName (${overallReadiness.lowestSubjectScore}%) · ${overallReadiness.totalOverdueCount} overdue",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = CurveColors.IvoryOnDark.copy(alpha = 0.85f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 items(subjects, key = { it.id }) { subject ->
                     val subjChapters = chapters.filter { it.subjectId == subject.id }
                     val studiedCount = subjChapters.count { it.status != ChapterStatus.NOT_STARTED }
                     val impCount = subjChapters.count { it.isImpChapter }
                     val progress = if (subjChapters.isEmpty()) 0f else studiedCount.toFloat() / subjChapters.size
+                    val readiness = readinessBySubject[subject.id]
+                        ?: ExamReadinessCalculator.computeSubjectReadiness(subject.id, chapters, now)
 
                     SubjectOverviewCard(
                         subject = subject,
@@ -230,6 +284,7 @@ fun SubjectsScreen(
                         studiedChapters = studiedCount,
                         impChapters = impCount,
                         progress = progress,
+                        readiness = readiness,
                         todayEpoch = today,
                         onClick = { onOpenSubject(subject.id) }
                     )
@@ -272,6 +327,7 @@ private fun SubjectOverviewCard(
     studiedChapters: Int,
     impChapters: Int,
     progress: Float,
+    readiness: SubjectReadiness,
     todayEpoch: Long,
     onClick: () -> Unit
 ) {
@@ -285,40 +341,54 @@ private fun SubjectOverviewCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Box(modifier = Modifier.size(10.dp).background(accent, CircleShape))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(subject.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         if (subject.code.isNotBlank()) {
                             Text(subject.code, style = MaterialTheme.typography.labelSmall)
                         }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Surface(
+                            color = if (daysToExam != null) CurveColors.AmberImp.copy(alpha = 0.18f) else CurveColors.SurfaceElevated,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Event,
+                                    contentDescription = null,
+                                    tint = if (daysToExam != null) CurveColors.AmberImp else CurveColors.CyanAccent,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Text(
+                                    text = if (daysToExam != null) "Exam in ${daysToExam}d" else "Regular Curve",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (daysToExam != null) CurveColors.AmberImpLight else CurveColors.CyanAccent
+                                )
+                            }
+                        }
                     }
                 }
 
-                Surface(
-                    color = if (daysToExam != null) CurveColors.AmberImp.copy(alpha = 0.18f) else CurveColors.SurfaceElevated,
-                    shape = RoundedCornerShape(50)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Event,
-                            contentDescription = null,
-                            tint = if (daysToExam != null) CurveColors.AmberImp else CurveColors.CyanAccent,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = if (daysToExam != null) "Exam in ${daysToExam}d" else "Regular Curve",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (daysToExam != null) CurveColors.AmberImpLight else CurveColors.CyanAccent
-                        )
-                    }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    ExamReadinessRing(
+                        scorePercent = readiness.scorePercent,
+                        tier = readiness.tier,
+                        size = 54.dp,
+                        strokeWidth = 5.5.dp
+                    )
+                    Text("Ready", style = MaterialTheme.typography.labelSmall)
                 }
             }
 
@@ -329,7 +399,7 @@ private fun SubjectOverviewCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "$studiedChapters / $totalChapters chapters studied",
+                    "$studiedChapters / $totalChapters studied · Cov ${readiness.coveragePercent}% · Mem ${readiness.memoryPercent}%",
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (impChapters > 0) {

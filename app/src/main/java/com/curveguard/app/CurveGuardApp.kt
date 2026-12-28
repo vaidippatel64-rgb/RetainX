@@ -18,6 +18,7 @@ import com.curveguard.app.data.local.CurveGuardDatabase
 import com.curveguard.app.data.local.SettingsRepository
 import com.curveguard.app.data.local.UndoRedoManager
 import com.curveguard.app.overlay.HoverAgentOverlayService
+import com.curveguard.app.sync.AppUpdateChecker
 import com.curveguard.app.sync.CloudSyncManager
 import com.curveguard.app.sync.LocalWebSyncServer
 import com.curveguard.app.widget.CurveGuardWidget
@@ -31,6 +32,7 @@ class AppContainer(private val app: Application) {
     val database: CurveGuardDatabase = CurveGuardDatabase.build(app)
     val settingsRepository: SettingsRepository = SettingsRepository(app)
     val geminiApiClient: GeminiApiClient = GeminiApiClient()
+    val appUpdateChecker: AppUpdateChecker = AppUpdateChecker()
     val syllabusPdfParser: SyllabusPdfParser = SyllabusPdfParser(geminiApiClient)
     val pyq8020Analyzer: Pyq8020Analyzer = Pyq8020Analyzer(geminiApiClient)
     val coachAgent: StudyCoachAgent = StudyCoachAgent(geminiApiClient)

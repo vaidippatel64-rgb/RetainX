@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetainX — Engineering Exam Forgetting-Curve Planner & Vault</title>
+  <meta name="description" content="RetainX is a luxury Android + Laptop Web exam study planner with Ebbinghaus forgetting-curve countdowns, Exam Readiness Score, 2-minute active recall flashcards, Level 3 alarms, and Gemini 4 AI." />
+  <meta property="og:title" content="RetainX — Engineering Exam Forgetting-Curve Planner" />
+  <meta property="og:description" content="Dual-app Planner + Vault workspace, Exam Readiness Score, 2-minute flashcards, Level 3 alarms, and Gemini 4 AI with full offline fallback." />
+  <meta property="og:image" content="https://vaidippatel64-rgb.github.io/RetainX/assets/social-preview.png" />
+  <meta property="og:url" content="https://vaidippatel64-rgb.github.io/RetainX/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RetainX v1.2.0 — Study Smarter Before Exams" />
+  <meta name="twitter:image" content="https://vaidippatel64-rgb.github.io/RetainX/assets/social-preview.png" />
+  <style>
+    :root {
+      --cream: #faf6ee;
+      --ivory: #fffdf8;
+      --obsidian: #121110;
+      --obsidian-soft: #1f1d18;
+      --gold: #d4af37;
+      --gold-light: #f0cf72;
+      --gold-deep: #9c7417;
+      --ink: #1b1915;
+      --muted: #655e50;
+      --border: #e6dcc7;
+      --shadow: 0 20px 50px rgba(24, 18, 8, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(212, 175, 55, 0.16), transparent 42%),
+        radial-gradient(circle at 92% 10%, rgba(18, 17, 16, 0.06), transparent 40%),
+        var(--cream);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--obsidian);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: Georgia, serif;
+      font-size: 1.15rem;
+      letter-spacing: -0.5px;
+      box-shadow: 0 8px 20px rgba(18, 17, 16, 0.22);
+    }
+    .brand-mark span:first-child { color: var(--cream); }
+    .brand-mark span:last-child { color: var(--gold-light); }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    nav a:hover { color: var(--ink); }
+
+    .hero {
+      background: linear-gradient(135deg, #1b1915, #100f0d);
+      color: var(--cream);
+      border-radius: 28px;
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      padding: clamp(32px, 5vw, 60px);
+      margin-top: 12px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      color: #d8cfbe;
+      font-size: 1.05rem;
+      max-width: 56ch;
+      margin-bottom: 26px;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d57c, #d4af37);
+      color: #14120e;
+      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.35);
+    }
+
+    .btn-outline {
+      border: 1.5px solid rgba(250, 246, 238, 0.3);
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .stat-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #cfc5b3;
+    }
+
+    .notice {
+      margin: 22px auto 0;
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      box-shadow: 0 8px 24px rgba(24, 18, 8, 0.05);
+    }
+    .notice strong { color: var(--ink); }
+
+    section { padding: 54px 0 8px; }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+    .section-head h2 {
+      font-family: Georgia, serif;
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      margin-bottom: 6px;
+    }
+    .section-head p { color: var(--muted); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #fffdf9, #f7f1e5);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(24, 18, 8, 0.06);
+    }
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+    .badge-new {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #14120e;
+      background: var(--gold-light);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .shots-phone {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 310px));
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+    .shots-web {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    figure {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 12px 30px rgba(24, 18, 8, 0.08);
+      text-align: center;
+    }
+    figure img {
+      width: 100%;
+      border-radius: 14px;
+      display: block;
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .models-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--ivory);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(24, 18, 8, 0.05);
+    }
+    .models-table th, .models-table td {
+      text-align: left;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    .models-table th {
+      background: var(--obsidian);
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+    .models-table tr:last-child td { border-bottom: none; }
+    code {
+      background: rgba(212, 175, 55, 0.16);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.88em;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding: 36px 0 44px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    footer a {
+      color: var(--gold-deep);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="#">
+        <div class="brand-mark"><span>R</span><span>X</span></div>
+        <span>RetainX</span>
+      </a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#ai">Gemini 4 AI</a>
+        <a href="https://github.com/vaidippatel64-rgb/RetainX">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div>
+          <span class="pill">v1.2.0 • Android + Laptop Web</span>
+          <h1>Never Forget What You Studied Before Exam Day.</h1>
+          <p>
+            RetainX combines a <strong>0→100 exam roadmap Planner</strong>, a live Ebbinghaus forgetting-curve <strong>Vault</strong>, an <strong>Exam Readiness Score</strong>, <strong>2-minute flashcards</strong>, Level 3 alarms, and <strong>Gemini 4 AI</strong> — synced live with a creamy-white &amp; gold laptop companion.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-gold" href="https://github.com/vaidippatel64-rgb/RetainX/releases/latest/download/RetainX-v1.2.0-shareable.apk">
+              Download APK (v1.2.0)
+            </a>
+            <a class="btn btn-outline" href="https://github.com/vaidippatel64-rgb/RetainX">
+              View Source on GitHub
+            </a>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-num">0–100%</div>
+            <div class="stat-label">Weighted Exam Readiness Ring</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">2 Min</div>
+            <div class="stat-label">Active Recall Flashcard Quiz</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">Gemini 4</div>
+            <div class="stat-label">Hydrogen, Neon &amp; 3.8 Flash</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">Dual App</div>
+            <div class="stat-label">Planner + Vault Live Sync</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice">
+        <strong>Android Install Note:</strong> Chrome displays <em>"File might be harmful"</em> for every APK downloaded outside the Play Store. RetainX is open source under the MIT License and uses alarm/overlay permissions strictly for study reminders and the distraction shield. Tap <strong>Download anyway</strong>, then <strong>More details → Install anyway</strong> if Play Protect prompts.
+      </div>
+
+      <section id="features">
+        <div class="section-head">
+          <h2>Built for Real Engineering Exam Prep</h2>
+          <p>Every feature is designed to keep your syllabus moving and your memory fresh.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Exam Readiness Score <span class="badge-new">v1.2</span></h3>
+            <p>Weighted 0–100% ring combining syllabus coverage (45%) and live forgetting-curve memory (55%), highlighting which subject needs focus first.</p>
+          </div>
+          <div class="card">
+            <h3>2-Min Active Recall Flashcards <span class="badge-new">v1.2</span></h3>
+            <p>Auto-builds flip cards from your PYQ 80/20 IMP questions and formula notes inside the revision timer before you rate Forgot / Hard / Good / Easy.</p>
+          </div>
+          <div class="card">
+            <h3>In-App Update Checker <span class="badge-new">v1.2</span></h3>
+            <p>Checks GitHub Releases automatically and shows a clean update banner whenever a new APK version is released — also accessible in Settings.</p>
+          </div>
+          <div class="card">
+            <h3>Dual-App Planner &amp; Vault</h3>
+            <p>Switch cleanly between what to study today (Planner) and completed chapters with individual Ebbinghaus countdowns (Vault).</p>
+          </div>
+          <div class="card">
+            <h3>Level 3 Reminders &amp; Shield</h3>
+            <p>Full-screen lock-screen alarms, boot recovery, hourly class/quiet schedule, and distraction shield with WhatsApp emergency allowlist.</p>
+          </div>
+          <div class="card">
+            <h3>Private Laptop Web Companion</h3>
+            <p>Sync phone ↔ laptop over USB or Wi-Fi (<code>:8787</code>), read textbooks in the zero-upload PDF Study Desk, and edit schedules live.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots">
+        <div class="section-head">
+          <h2>Screenshots</h2>
+          <p>Live captures from Android and the luxury creamy-white, black &amp; gold web companion.</p>
+        </div>
+        <div class="shots-phone">
+          <figure>
+            <img src="screenshots/android-planner.png" alt="RetainX Android Planner App" />
+            <figcaption><strong>Android Planner App</strong> — Quiet hours, RetainX AI Monitor &amp; due revisions</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/android-vault.png" alt="RetainX Android Vault App" />
+            <figcaption><strong>Android Vault App</strong> — Completed chapters, countdowns &amp; timetable</figcaption>
+          </figure>
+        </div>
+        <div class="shots-web">
+          <figure>
+            <img src="screenshots/web-vault.png" alt="RetainX Web Vault View" />
+            <figcaption><strong>Laptop Vault View</strong> — Live retention &amp; next curve trigger</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/web-pdf-desk.png" alt="RetainX Private PDF Study Desk" />
+            <figcaption><strong>Private PDF Study Desk</strong> — Zero-upload local PDF reader + timer</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="ai">
+        <div class="section-head">
+          <h2>Gemini 4 AI Coach + Offline Fallback</h2>
+          <p>Bring your own free Google AI Studio API key (encrypted locally via AndroidKeyStore AES-GCM).</p>
+        </div>
+        <table class="models-table">
+          <thead>
+            <tr>
+              <th>Model ID</th>
+              <th>Role</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>gemini-4-hydrogen</code></td>
+              <td><strong>Default</strong></td>
+              <td>Fast, free-tier compatible, <code>thinkingLevel: low</code> (chat) / <code>medium</code> (PDFs)</td>
+            </tr>
+            <tr>
+              <td><code>gemini-4-neon</code></td>
+              <td>Selectable</td>
+              <td>Paid Google AI tier; falls back cleanly if restricted</td>
+            </tr>
+            <tr>
+              <td><code>gemini-3.8-flash</code></td>
+              <td>Selectable</td>
+              <td>Included in automatic fallback chain</td>
+            </tr>
+            <tr>
+              <td><code>gemini-3.5-flash-lite</code></td>
+              <td>Fast Fallback</td>
+              <td><code>thinkingLevel: minimal</code> for instant chat replies when busy</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Built by <strong>Vaidip kumar Patel</strong> — First-year Electrical Engineering student at <strong>L.D. College of Engineering (LDCE), Ahmedabad</strong>
+      </p>
+      <p style="margin-top: 8px;">
+        <a href="https://github.com/vaidippatel64-rgb/RetainX">GitHub Repo</a> ·
+        <a href="https://github.com/vaidippatel64-rgb/RetainX/releases/latest">Releases</a> ·
+        <a href="https://github.com/vaidippatel64-rgb/RetainX/issues">Report a Bug / Suggest a Feature</a> ·
+        <a href="mailto:vaidippatel64@gmail.com">vaidippatel64@gmail.com</a>
+      </p>
+      <p style="margin-top: 8px; font-size: 0.82rem;">Open Source under the MIT License</p>
+    </footer>
+  </div>
+</body>
+</html>

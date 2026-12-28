@@ -1,0 +1,32 @@
+name: Feature Request
+description: Suggest a new study tool, reminder mode, or UI improvement for RetainX.
+title: "[Feature]: "
+labels: [ "enhancement" ]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What study problem would this solve?
+      placeholder: e.g., I want to export my exam timetable as a PDF before mid-sems...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your idea
+      description: Describe how you'd like the feature to work.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area of RetainX
+      options:
+        - Planner App (0→100 Roadmap)
+        - Vault App (Countdowns & Timetables)
+        - AI Coach / PDF Analyzer
+        - Reminders / Distraction Shield
+        - Laptop Web Companion
+        - Other
+    validations:
+      required: true

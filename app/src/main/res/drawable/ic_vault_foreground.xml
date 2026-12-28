@@ -3,21 +3,27 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Obsidian hourglass / countdown ring with champagne gold curve -->
+    <!-- Bold Obsidian 'R' -->
     <path
-        android:fillColor="#121217"
-        android:pathData="M36,30 L72,30 L57,54 L72,78 L36,78 L51,54 Z" />
+        android:pathData="M31,66 L31,37 L44.5,37 C50.5,37 53.5,40.5 53.5,45.5 C53.5,50.5 50.2,53.5 44.5,53.5 L31,53.5 M42.5,53.5 L53,66"
+        android:strokeColor="#141311"
+        android:strokeWidth="5.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Bold Antique Gold 'X' -->
     <path
-        android:pathData="M34,30 L74,30"
-        android:strokeColor="#C59B38"
-        android:strokeWidth="5"
+        android:pathData="M58.5,37 L77,66 M77,37 L58.5,66"
+        android:strokeColor="#B88920"
+        android:strokeWidth="5.4"
         android:strokeLineCap="round" />
+    <!-- Vault timer accent bar & dot -->
     <path
-        android:pathData="M34,78 L74,78"
-        android:strokeColor="#C59B38"
-        android:strokeWidth="5"
-        android:strokeLineCap="round" />
+        android:pathData="M35,74.5 L68,74.5"
+        android:strokeColor="#141311"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.7" />
     <path
-        android:fillColor="#E7CC80"
-        android:pathData="M54,48 A4.5,4.5 0 1,0 54,57 A4.5,4.5 0 1,0 54,48 Z" />
+        android:fillColor="#D4AF37"
+        android:pathData="M73.5,71.2 A3.3,3.3 0 1,0 73.5,77.8 A3.3,3.3 0 1,0 73.5,71.2 Z" />
 </vector>

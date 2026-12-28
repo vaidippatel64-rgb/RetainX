@@ -3,18 +3,26 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Bold Ivory 'R' inside safe zone -->
     <path
-        android:pathData="M24,36 C34,64 42,72 52,72 L52,32 C62,56 72,62 84,64"
+        android:pathData="M31,67 L31,37 L44.5,37 C50.5,37 53.5,40.5 53.5,45.5 C53.5,50.5 50.2,53.5 44.5,53.5 L31,53.5 M42.5,53.5 L53,67"
         android:strokeColor="#FAF6EE"
-        android:strokeWidth="6.5"
+        android:strokeWidth="5.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+    <!-- Bold Champagne Gold 'X' inside safe zone -->
     <path
-        android:pathData="M24,54 L84,54"
-        android:strokeColor="#C59B38"
-        android:strokeWidth="3"
+        android:pathData="M58.5,37 L77,67 M77,37 L58.5,67"
+        android:strokeColor="#E6C365"
+        android:strokeWidth="5.4"
+        android:strokeLineCap="round" />
+    <!-- Rising gold forgetting-curve reinforcement arc + dot -->
+    <path
+        android:pathData="M31,74.5 Q49,81 74,73.5"
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="2.4"
         android:strokeLineCap="round" />
     <path
-        android:fillColor="#E7CC80"
-        android:pathData="M52,27 A5,5 0 1,0 52,37 A5,5 0 1,0 52,27 Z" />
+        android:fillColor="#F6DC97"
+        android:pathData="M75.5,70.5 A3,3 0 1,0 75.5,76.5 A3,3 0 1,0 75.5,70.5 Z" />
 </vector>

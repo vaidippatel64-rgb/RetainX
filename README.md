@@ -6,7 +6,10 @@
 
 <p>
   <a href="https://github.com/vaidippatel64-rgb/RetainX/releases/latest">
-    <img src="https://img.shields.io/badge/Release-v1.1.0-D4AF37?style=for-the-badge&logo=android&logoColor=white&labelColor=161513" alt="Release v1.1.0" />
+    <img src="https://img.shields.io/badge/Release-v1.2.0-D4AF37?style=for-the-badge&logo=android&logoColor=white&labelColor=161513" alt="Release v1.2.0" />
+  </a>
+  <a href="https://github.com/vaidippatel64-rgb/RetainX/actions/workflows/android-ci.yml">
+    <img src="https://github.com/vaidippatel64-rgb/RetainX/actions/workflows/android-ci.yml/badge.svg" alt="Android CI" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Android%20%2B%20Web-161513?style=for-the-badge&logo=googlechrome&logoColor=F0CF72" alt="Platform" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
@@ -21,11 +24,13 @@
 </p>
 
 <p>
+  <a href="https://vaidippatel64-rgb.github.io/RetainX/"><strong>🌐 Live Download Page</strong></a> •
   <a href="#download--install">Download APK</a> •
   <a href="#screenshots">Screenshots</a> •
   <a href="#features">Features</a> •
   <a href="#architecture">Architecture</a> •
-  <a href="#build-from-source">Build from Source</a>
+  <a href="#build-from-source">Build from Source</a> •
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 </div>
@@ -34,7 +39,7 @@
 
 ## Download & Install
 
-Grab the latest signed APK from [**GitHub Releases (v1.1.0)**](https://github.com/vaidippatel64-rgb/RetainX/releases/latest).
+Grab the latest signed APK from [**GitHub Releases (v1.2.0)**](https://github.com/vaidippatel64-rgb/RetainX/releases/latest) or share the [**RetainX Landing Page**](https://vaidippatel64-rgb.github.io/RetainX/) with friends.
 
 > **Note about Android download warnings:** Chrome and Android show *"File might be harmful"* for **every** `.apk` downloaded outside the Google Play Store. RetainX is open source and requests alarm/overlay/usage-stats permissions only for its reminder alarms, floating AI orb, and distraction shield. Tap **Download anyway**, then **More details → Install anyway** if Play Protect asks.
 
@@ -86,6 +91,10 @@ Each student gets a **fresh, private local database** — insert your own exam d
 | **Level 3 Strong Reminders** | Full-screen ringing alarms, boot recovery, customizable revision timer (default 10 min, adjustable), and distraction shield with **WhatsApp emergency allowlist**. |
 | **Hourly Quiet / Class Hours** | Edit your daily/hourly class and sleep schedule on the fly so alarms never disturb lectures. |
 | **RetainX AI Coach** | Supports **Gemini 4 Hydrogen** (default), **Gemini 4 Neon**, **Gemini 3.8 Flash**, and fast fallback to **Gemini 3.5 Flash-Lite** + offline fuzzy matcher. Say things like *"physics ch 1 done"*, *"replace bme ch 1"*, or *"pause PPS for 3–4 days"* to mutate your schedule directly. |
+| **Exam Readiness Score (`0–100%`)** | Weighted readiness ring combining syllabus coverage (45%) and live forgetting-curve memory (55%) with higher weight on 80/20 IMP chapters — highlighting which subject needs focus first. |
+| **2-Min Active Recall Flashcards** | Auto-builds flip cards from PYQ IMP questions and quick formula notes right inside the Revision Timer, with a one-tap **⚡ 2m Flashcards** mode and recall score summary. |
+| **In-App Update Checker** | Checks GitHub Releases automatically on launch and in **Settings → App Version & Updates**, showing an *Update Available* download banner whenever a new APK ships. |
+| **`RX` Gold & Obsidian App Icons** | Custom adaptive launcher icons for both **RetainX** and **RetainX Vault**. |
 | **Full Edit, Undo & Redo** | Undo accidental ticks, swap today's chapter with another and auto-rearrange the schedule, and edit/delete subjects or chapters anytime. |
 | **Phone ↔ Laptop Live Sync** | Built-in local HTTP server (`port 8787`) over USB (`adb forward`) or Wi-Fi so changes on your phone and laptop update live, plus optional Firebase cloud sync. |
 | **Private PDF Study Desk** | Open engineering textbooks/notes locally in the browser with zero uploads, side-by-side timers, notes, and recall rating (`Forgot / Hard / Good / Easy`). |
@@ -192,7 +201,7 @@ When Google's servers are temporarily busy (`503`), RetainX uses cancellable tim
 - **Storage & Security:** Room (SQLite), DataStore Preferences, AndroidKeyStore AES-GCM encryption for API keys
 - **Networking & Serialization:** OkHttp (coroutine-cancellable calls), `kotlinx.serialization`
 - **Web Companion:** Single-file responsive HTML/CSS/JS served directly from Android assets (`app/src/main/assets/web/index.html`)
-- **Testing:** JUnit 4 (`38` unit tests covering forgetting curve math, roadmap planner, quiet hours, distraction shield, fuzzy matching, sync payloads, and Gemini payloads)
+- **Testing:** JUnit 4 (`48` unit tests covering forgetting curve math, exam readiness scoring, flashcards, update checker, roadmap planner, quiet hours, distraction shield, fuzzy matching, sync payloads, and Gemini payloads)
 
 ---
 
