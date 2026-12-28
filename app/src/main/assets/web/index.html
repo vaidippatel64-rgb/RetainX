@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CurveGuard — Planner & Vault</title>
+  <style>
+    :root {
+      --cream-canvas: #F7F3EB;
+      --cream-warm: #EFE8DA;
+      --ivory-card: #FFFDF9;
+      --ivory-elevated: #F4EDE0;
+      --obsidian: #121217;
+      --obsidian-soft: #1E1E26;
+      --obsidian-deep: #0B0B0F;
+      --gold: #C59B38;
+      --gold-light: #E7CC80;
+      --gold-deep: #8C6616;
+      --ink: #171614;
+      --ink-muted: #5C5549;
+      --ink-ivory: #FAF6EE;
+      --border-ivory: #DDD0B9;
+      --border-gold: rgba(197, 155, 56, 0.45);
+      --crimson: #B91C1C;
+      --crimson-soft: #FEE2E2;
+      --emerald: #157347;
+      --emerald-soft: #DCFCE7;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --shadow-3d: 0 12px 28px rgba(18, 18, 23, 0.08), 0 3px 0 #DDD0B9;
+      --shadow-obsidian: 0 16px 34px rgba(11, 11, 15, 0.24), 0 4px 0 #08080B;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(231, 204, 128, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(197, 155, 56, 0.14), transparent 32%),
+        var(--cream-canvas);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 92px;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Georgia", "Playfair Display", "Times New Roman", serif;
+      letter-spacing: -0.015em;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+
+    /* 3D Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(170deg, #FFFFFF 0%, #FFFDF9 55%, #F2EAE0 100%);
+      border: 1px solid var(--border-ivory);
+      box-shadow: var(--shadow-3d), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #252530 0%, #121217 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 5px 14px rgba(18, 18, 23, 0.24), inset 0 1px 0 rgba(231, 204, 128, 0.45);
+      display: grid;
+      place-items: center;
+      color: var(--gold-light);
+      font-weight: 800;
+      font-family: "Georgia", serif;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--obsidian);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Connected App Switcher (Planner vs Vault) */
+    .mode-switcher {
+      display: inline-flex;
+      background: linear-gradient(180deg, #1E1E26 0%, #121217 100%);
+      border: 1px solid rgba(197, 155, 56, 0.45);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: 0 6px 16px rgba(18, 18, 23, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      cursor: pointer;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.18s ease;
+      background: transparent;
+      color: #DDD4C2;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mode-btn:hover { color: #FFFFFF; }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 100%);
+      color: var(--obsidian);
+      box-shadow: 0 3px 10px rgba(197, 155, 56, 0.35), 0 2px 0 #8C6616;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 3D Buttons */
+    .btn {
+      border: 1px solid var(--border-ivory);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4EDE0 100%);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #D8C9B0, 0 4px 10px rgba(18, 18, 23, 0.06);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF4E8 100%);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #D8C9B0;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #EBD38E 0%, #C59B38 100%);
+      border-color: #9E7822;
+      color: var(--obsidian);
+      box-shadow: 0 3px 0 #8C6616, 0 6px 16px rgba(197, 155, 56, 0.28);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(180deg, #F3DE9F 0%, #CFA53F 100%);
+    }
+
+    .btn-obsidian {
+      background: linear-gradient(180deg, #272731 0%, #121217 100%);
+      border-color: var(--gold);
+      color: var(--ink-ivory);
+      box-shadow: 0 3px 0 #070709, 0 6px 14px rgba(18, 18, 23, 0.2);
+    }
+
+    .btn-obsidian:hover:not(:disabled) {
+      background: linear-gradient(180deg, #32323F 0%, #17171E 100%);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #FEF2F2 0%, #FEE2E2 100%);
+      border-color: #FCA5A5;
+      color: var(--crimson);
+      box-shadow: 0 2px 0 #F87171;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Sync Pill */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-ivory);
+      background: #FFFDF9;
+      box-shadow: 0 2px 0 #D8C9B0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .dot.live { background: #16A34A; box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18); }
+    .dot.cloud { background: #2563EB; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18); }
+    .dot.off { background: var(--crimson); }
+
+    /* 3D Luxury Cards */
+    .card {
+      background: linear-gradient(168deg, #FFFFFF 0%, #FFFDF9 58%, #F4ECE0 100%);
+      border: 1px solid var(--border-ivory);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-3d), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      padding: 18px 20px;
+    }
+
+    .card-obsidian {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(231, 204, 128, 0.16), transparent 42%),
+        linear-gradient(155deg, #202028 0%, #121217 62%, #0B0B0F 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-obsidian), inset 0 1px 0 rgba(231, 204, 128, 0.3);
+      color: var(--ink-ivory);
+      padding: 20px 22px;
+    }
+
+    .card-obsidian .muted { color: #CFC6B4; }
+
+    /* Subnav */
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-pill {
+      padding: 9px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--border-ivory);
+      background: var(--ivory-card);
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #DDD0B9;
+      transition: all 0.15s ease;
+    }
+
+    .tab-pill.active {
+      background: var(--obsidian);
+      color: var(--gold-light);
+      border-color: var(--gold);
+      box-shadow: 0 3px 0 #070709;
+    }
+
+    /* Layout Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    @media (max-width: 980px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .app-shell { padding: 12px; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--obsidian);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muted { color: var(--ink-muted); font-size: 13px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+
+    .badge-gold { background: rgba(197, 155, 56, 0.16); color: var(--gold-deep); border-color: rgba(197, 155, 56, 0.45); }
+    .badge-gold-dark { background: rgba(231, 204, 128, 0.18); color: var(--gold-light); border-color: rgba(231, 204, 128, 0.42); }
+    .badge-obsidian { background: var(--obsidian); color: var(--gold-light); border-color: var(--gold); }
+    .badge-crimson { background: var(--crimson-soft); color: var(--crimson); border-color: #FCA5A5; }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: #86EFAC; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: #FCD34D; }
+    .badge-neutral { background: var(--ivory-elevated); color: var(--ink-muted); border-color: var(--border-ivory); }
+
+    /* 24-hour strip */
+    .hours-strip {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .hours-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    .hour-chip {
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-ivory);
+      transition: transform 0.1s ease;
+    }
+
+    .hour-chip:hover { transform: translateY(-1px); }
+    .hour-chip.free {
+      background: linear-gradient(180deg, #FFFFFF 0%, #EFE6D4 100%);
+      color: var(--obsidian);
+      box-shadow: 0 2px 0 #D4C3A3;
+    }
+    .hour-chip.quiet {
+      background: linear-gradient(180deg, #24242D 0%, #14141A 100%);
+      color: #A79E8D;
+      border-color: rgba(197, 155, 56, 0.25);
+    }
+    .hour-chip.now { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #EAE0CE;
+      overflow: hidden;
+      border: 1px solid #D8C9AE;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Countdown Timer Display */
+    .countdown-box {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.03em;
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .countdown-due {
+      background: linear-gradient(180deg, #FEE2E2 0%, #FECACA 100%);
+      color: var(--crimson);
+      border: 1px solid #F87171;
+    }
+
+    .countdown-ok {
+      background: linear-gradient(180deg, #1E1E26 0%, #121217 100%);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+    }
+
+    /* Stat tiles inside Obsidian Hero */
+    .stat-card {
+      background: rgba(255, 253, 249, 0.06);
+      border: 1px solid rgba(231, 204, 128, 0.25);
+      border-radius: 16px;
+      padding: 13px 15px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold-light);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #CFC6B4;
+      margin-top: 2px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 12, 16, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(170deg, #FFFFFF 0%, #FFFDF9 65%, #F4ECE0 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(10, 10, 14, 0.36);
+      padding: 22px;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-field label { font-size: 12px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-ivory);
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      outline: 2px solid var(--gold);
+      border-color: var(--gold);
+    }
+
+    /* AI Floating Drawer */
+    .ai-fab {
+      position: fixed;
+      right: 24px;
+      bottom: 22px;
+      z-index: 50;
+      background: linear-gradient(155deg, #252530 0%, #121217 100%);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(11, 11, 15, 0.32), 0 3px 0 #060609;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .ai-drawer {
+      position: fixed;
+      right: 24px;
+      bottom: 82px;
+      width: 400px;
+      max-width: calc(100vw - 32px);
+      height: 540px;
+      max-height: calc(100vh - 110px);
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      background: linear-gradient(170deg, #1E1E26 0%, #121217 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      box-shadow: 0 24px 54px rgba(10, 10, 14, 0.48);
+      color: var(--ink-ivory);
+      overflow: hidden;
+    }
+
+    .ai-drawer.open { display: flex; }
+
+    .ai-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(231, 204, 128, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-bubble {
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      max-width: 90%;
+      word-break: break-word;
+    }
+
+    .ai-bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 100%);
+      color: var(--obsidian);
+      font-weight: 600;
+    }
+
+    .ai-bubble.bot {
+      align-self: flex-start;
+      background: rgba(255, 253, 249, 0.09);
+      border: 1px solid rgba(231, 204, 128, 0.28);
+      color: var(--ink-ivory);
+    }
+
+    .ai-chips {
+      padding: 6px 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-top: 1px solid rgba(231, 204, 128, 0.14);
+    }
+
+    .ai-chip {
+      white-space: nowrap;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(231, 204, 128, 0.14);
+      border: 1px solid rgba(231, 204, 128, 0.35);
+      color: var(--gold-light);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .ai-input-row {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(231, 204, 128, 0.22);
+      display: flex;
+      gap: 8px;
+      background: #0D0D12;
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      background: #1C1C24;
+      color: var(--ink-ivory);
+      border: 1px solid rgba(231, 204, 128, 0.35);
+      border-radius: 11px;
+      padding: 9px 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: var(--obsidian);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 90;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      display: none;
+    }
+
+    .toast.show { display: block; }
+
+    /* Empty state */
+    .empty-box {
+      text-align: center;
+      padding: 28px 18px;
+      color: var(--ink-muted);
+      border: 1.5px dashed var(--border-ivory);
+      border-radius: var(--radius-md);
+      background: rgba(255, 253, 249, 0.65);
+    }
+
+    canvas { max-width: 100%; display: block; }
+
+    /* Split-screen PDF Desk, Audio Bar, Alarm Banner & Print Exports */
+    .due-alarm-banner {
+      background: linear-gradient(155deg, #2B1316 0%, #141218 100%);
+      border: 1.5px solid #F87171;
+      border-radius: 18px;
+      padding: 14px 18px;
+      color: var(--ink-ivory);
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(185, 28, 28, 0.22);
+    }
+
+    .pdf-desk-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+      min-height: 75vh;
+    }
+
+    @media (max-width: 980px) {
+      .pdf-desk-grid { grid-template-columns: 1fr; }
+    }
+
+    .pdf-viewer-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 620px;
+      height: 78vh;
+    }
+
+    .pdf-drop-zone {
+      flex: 1;
+      border: 2px dashed var(--gold);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      background: rgba(255, 253, 249, 0.72);
+      cursor: pointer;
+    }
+
+    .pdf-drop-zone.dragover {
+      background: rgba(231, 204, 128, 0.22);
+    }
+
+    #printSheet { display: none; }
+
+    @media print {
+      body { background: #FFFFFF !important; color: #111111 !important; padding: 0 !important; }
+      .app-shell, .ai-fab, .ai-drawer, .modal-backdrop, .toast { display: none !important; }
+      #printSheet { display: block !important; padding: 18px; font-family: Georgia, serif; }
+      .print-hdr { border-bottom: 2px solid #C59B38; padding-bottom: 10px; margin-bottom: 16px; }
+      .print-sec { margin-bottom: 18px; page-break-inside: avoid; }
+      .print-row { border: 1px solid #DDD0B9; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-family: sans-serif; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Luxury Bar -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-emblem">CG</div>
+        <div>
+          <div class="brand-title serif">CurveGuard</div>
+          <div class="brand-sub">Phone & Laptop Live Companion</div>
+        </div>
+      </div>
+
+      <!-- Dual/Tri Connected Apps Switcher -->
+      <div class="mode-switcher" role="tablist" aria-label="App Mode">
+        <button class="mode-btn active" id="modePlannerBtn" onclick="setAppMode('PLANNER')">
+          <span>Planner App</span>
+        </button>
+        <button class="mode-btn" id="modeVaultBtn" onclick="setAppMode('VAULT')">
+          <span>Vault App</span>
+        </button>
+        <button class="mode-btn" id="modePdfBtn" onclick="setAppMode('PDF')">
+          <span>PDF Study Desk</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="sync-pill" id="syncStatusPill" onclick="openSyncModal()">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">Connecting...</span>
+        </button>
+        <button class="btn btn-sm" id="alarmToggleBtn" onclick="toggleDesktopAlarms()" title="Enable Desktop Sound & Notification Alarms">🔔 Alarms: Off</button>
+        <button class="btn btn-sm" onclick="openExportPdfModal()" title="Print / Save Roadmap, Vault Timetable & IMP Booklet as PDF">Export PDF</button>
+        <button class="btn btn-sm" id="undoBtn" onclick="doUndo()" disabled title="Nothing to undo">Undo</button>
+        <button class="btn btn-sm" id="redoBtn" onclick="doRedo()" disabled title="Nothing to redo">Redo</button>
+        <button class="btn btn-gold btn-sm" onclick="openVaultLogModal()">+ Log Vault</button>
+      </div>
+    </header>
+
+    <div id="alarmBannerHost"></div>
+
+    <!-- Main Dynamic Root -->
+    <main id="appMain"></main>
+  </div>
+  <div id="printSheet"></div>
+
+  <!-- Floating AI Coach -->
+  <button class="ai-fab" onclick="toggleAiDrawer()">
+    <span>✦ CurveGuard AI Coach</span>
+  </button>
+
+  <section class="ai-drawer" id="aiDrawer">
+    <div class="ai-header">
+      <div>
+        <div class="serif" style="font-size:16px;font-weight:700;color:var(--gold-light)">CurveGuard AI Coach</div>
+        <div style="font-size:11px;color:#BDB3A0" id="aiModelSub">Gemini + Fuzzy Chapter Engine</div>
+      </div>
+      <button class="btn btn-sm btn-obsidian" onclick="toggleAiDrawer()">Close</button>
+    </div>
+    <div class="ai-messages" id="aiMessages"></div>
+    <div class="ai-chips">
+      <button class="ai-chip" onclick="sendAiPrompt('physics chapter one done')">physics chapter one done</button>
+      <button class="ai-chip" onclick="sendAiPrompt('undo bme ch 1')">undo bme ch 1</button>
+      <button class="ai-chip" onclick="sendAiPrompt('rebalance roadmap')">rebalance roadmap</button>
+      <button class="ai-chip" onclick="sendAiPrompt('mute 1 hour')">mute 1 hour</button>
+    </div>
+    <form class="ai-input-row" onsubmit="event.preventDefault(); sendAiInput();">
+      <input id="aiInput" type="text" placeholder="e.g. physics ch 1 done / swap today..." autocomplete="off" />
+      <button type="submit" class="btn btn-gold btn-sm">Send</button>
+    </form>
+  </section>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card" id="modalBody"></div>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    const DAY_MS = 86400000;
+    let state = null;
+    let appMode = localStorage.getItem('cg_app_mode') || (window.location.pathname === '/vault' ? 'VAULT' : 'PLANNER');
+    let plannerTab = localStorage.getItem('cg_planner_tab') || 'TODAY';
+    let vaultTab = localStorage.getItem('cg_vault_tab') || 'COUNTDOWNS';
+    let selectedSubjectId = null;
+    let sseSource = null;
+    let cloudPollTimer = null;
+    let lastCloudTs = 0;
+    let lastCloudEnvelope = null;
+    let syncTransport = 'CONNECTING'; // 'SSE' | 'CLOUD' | 'OFFLINE'
+    let desktopAlarmsEnabled = localStorage.getItem('cg_desktop_alarms') === '1';
+    let audioCtx = null;
+    const alertedDueMap = new Map();
+    let localPdfUrl = '';
+    let localPdfName = '';
+    let pdfChapterId = null;
+    let webTimer = { active: false, chapterId: null, remainingSec: 600, running: false, showGate: false };
+    let webAudioRecap = { active: false, playing: false, index: 0, rate: 1.0, segments: [] };
+    let lastAiUserPrompt = '';
+    const aiHistory = [
+      { role: 'bot', text: 'Ask me to log any completed chapter by short name ("physics chapter one done"), undo ticks ("undo bme ch 1"), swap chapters, or rebalance your exam schedule.' }
+    ];
+
+    function getServerBase() {
+      const saved = (localStorage.getItem('cg_server_base') || '').trim().replace(/\/+$/, '');
+      if (saved) return saved;
+      if (window.location.protocol.startsWith('http')) return '';
+      return 'http://localhost:8787';
+    }
+
+    function getCloudConfig() {
+      const lsUrl = (localStorage.getItem('cg_cloud_url') || '').trim();
+      const lsCode = (localStorage.getItem('cg_cloud_code') || '').trim();
+      if (lsUrl) return { url: lsUrl, code: lsCode || 'curveguard-main' };
+      if (state && state.settings && state.settings.cloudSyncEnabled && state.settings.cloudSyncUrl) {
+        return { url: state.settings.cloudSyncUrl, code: state.settings.cloudSyncCode || 'curveguard-main' };
+      }
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function localEpochDayNow() {
+      const d = new Date();
+      return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
+    }
+
+    function epochDayToDateStr(epochDay) {
+      const dt = new Date(epochDay * DAY_MS);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function dateStrToEpochDay(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return localEpochDayNow();
+      const [y, m, d] = str.split('-').map(Number);
+      return Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
+    }
+
+    function formatEpochDay(epochDay) {
+      const today = (state && state.todayEpochDay) || localEpochDayNow();
+      if (epochDay === today) return 'Today';
+      if (epochDay === today + 1) return 'Tomorrow';
+      if (epochDay === today - 1) return 'Yesterday';
+      const dt = new Date(epochDay * DAY_MS);
+      return dt.toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function formatCountdown(nextMillis) {
+      if (!nextMillis) return { text: 'Not Scheduled', due: false };
+      const diff = nextMillis - Date.now();
+      if (diff <= 0) return { text: 'DUE NOW', due: true };
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const hh = String(hrs).padStart(2, '0');
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      return {
+        text: days > 0 ? `${days}d ${hh}h ${mm}m ${ss}s` : `${hh}h ${mm}m ${ss}s`,
+        due: false
+      };
+    }
+
+    function difficultyLabel(diff) {
+      if (diff === 1) return 'Easy';
+      if (diff === 3) return 'Hard';
+      return 'Medium';
+    }
+
+    function subjectById(id) {
+      if (!state || !state.subjects) return null;
+      return state.subjects.find(s => s.id === id) || null;
+    }
+
+    function chapterById(id) {
+      if (!state || !state.chapters) return null;
+      return state.chapters.find(c => c.id === id) || null;
+    }
+
+    function setAppMode(mode) {
+      appMode = mode;
+      localStorage.setItem('cg_app_mode', mode);
+      document.getElementById('modePlannerBtn').classList.toggle('active', mode === 'PLANNER');
+      document.getElementById('modeVaultBtn').classList.toggle('active', mode === 'VAULT');
+      render();
+    }
+
+    function setPlannerTab(tab) {
+      plannerTab = tab;
+      localStorage.setItem('cg_planner_tab', tab);
+      render();
+    }
+
+    function setVaultTab(tab) {
+      vaultTab = tab;
+      localStorage.setItem('cg_vault_tab', tab);
+      render();
+    }
+
+    function updateSyncPill() {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      dot.className = 'dot';
+      if (syncTransport === 'SSE') {
+        dot.classList.add('live');
+        text.textContent = 'Phone Live Sync';
+      } else if (syncTransport === 'CLOUD') {
+        dot.classList.add('cloud');
+        text.textContent = '5G Cloud Sync';
+      } else {
+        dot.classList.add('off');
+        text.textContent = 'Reconnect Sync';
+      }
+    }
+
+    async function fetchPhoneState() {
+      const base = getServerBase();
+      const res = await fetch(`${base}/api/state`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state = await res.json();
+      syncTransport = 'SSE';
+      updateSyncPill();
+      updateHeaderControls();
+      render();
+    }
+
+    function startSse() {
+      if (sseSource) {
+        sseSource.close();
+        sseSource = null;
+      }
+      const base = getServerBase();
+      try {
+        sseSource = new EventSource(`${base}/api/events`);
+        sseSource.addEventListener('sync', () => {
+          fetchPhoneState().catch(() => {});
+        });
+        sseSource.onopen = () => {
+          syncTransport = 'SSE';
+          updateSyncPill();
+        };
+        sseSource.onerror = () => {
+          if (syncTransport === 'SSE') {
+            syncTransport = 'OFFLINE';
+            updateSyncPill();
+            tryCloudPull();
+          }
+        };
+      } catch (_) {}
+    }
+
+    async function tryCloudPull() {
+      const cfg = getCloudConfig();
+      if (!cfg) return;
+      try {
+        const cleanBase = cfg.url.replace(/\/+$/, '');
+        const cleanRoom = cfg.code.replace(/[^a-zA-Z0-9_-]/g, '') || 'curveguard-main';
+        const res = await fetch(`${cleanBase}/curveguard/${cleanRoom}.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const env = await res.json();
+        if (!env || !env.subjects) return;
+        if (env.updatedAtMillis <= lastCloudTs && syncTransport === 'CLOUD') return;
+        lastCloudTs = env.updatedAtMillis;
+        lastCloudEnvelope = env;
+        state = convertCloudEnvelopeToWebState(env);
+        syncTransport = 'CLOUD';
+        updateSyncPill();
+        updateHeaderControls();
+        render();
+      } catch (_) {}
+    }
+
+    function convertCloudEnvelopeToWebState(env) {
+      const now = Date.now();
+      const today = localEpochDayNow();
+      const rawChapters = env.chapters || [];
+      const webChapters = rawChapters.map(ch => {
+        const isStudied = ch.status !== 'NOT_STARTED' && ch.lastReviewedMillis != null;
+        const elapsed = ch.lastReviewedMillis ? Math.max(0, (now - ch.lastReviewedMillis) / DAY_MS) : 0;
+        const s = Math.max(0.25, ch.stabilityDays || 1);
+        const ret = isStudied ? Math.pow(1 + (19 / 81) * (elapsed / s), -0.5) : 0;
+        const target = ch.isImpChapter ? 0.92 : 0.85;
+        const factor = Math.pow(target, -2) - 1;
+        const daysThresh = s * (81 / 19) * factor;
+        const daysLeft = daysThresh - elapsed;
+        const isOverdue = isStudied && ((ch.nextReviewMillis != null && now >= ch.nextReviewMillis) || ret < target);
+        return {
+          ...ch,
+          retentionPct: Math.round(ret * 100),
+          targetRetentionPct: Math.round(target * 100),
+          isOverdue,
+          daysUntilThreshold: daysLeft
+        };
+      });
+      const vaultTimetable = [];
+      webChapters.filter(c => c.status !== 'NOT_STARTED' && c.lastReviewedMillis).forEach(ch => {
+        const target = ch.isImpChapter ? 0.92 : 0.85;
+        const factor = Math.pow(target, -2) - 1;
+        let simS = Math.max(0.5, ch.stabilityDays || 1.2);
+        let passDate = ch.nextReviewMillis ? Math.floor(ch.nextReviewMillis / DAY_MS) : today;
+        for (let p = 1; p <= 4; p++) {
+          const effDay = Math.max(today, passDate);
+          if (effDay <= today + 30) {
+            vaultTimetable.push({
+              epochDay: effDay,
+              chapterId: ch.id,
+              subjectId: ch.subjectId,
+              passNumber: p,
+              dayLabel: effDay <= today ? 'DUE / TODAY' : formatEpochDay(effDay),
+              isDueOrOverdue: passDate <= today,
+              retentionAtPassPct: Math.round(target * 100),
+              isImpChapter: !!ch.isImpChapter
+            });
+          }
+          simS = Math.min(180, simS * (ch.isImpChapter ? 1.85 : 2.15));
+          passDate = Math.max(today + 1, effDay + Math.max(1, Math.round(simS * (81 / 19) * factor)));
+        }
+      });
+      vaultTimetable.sort((a, b) => a.epochDay - b.epochDay || (b.isImpChapter - a.isImpChapter));
+      const plannedTasks = env.plannedTasks || [];
+      const impDays = [...new Set(plannedTasks.filter(t => t.isImpTask).map(t => t.epochDay))];
+      return {
+        updatedAtMillis: env.updatedAtMillis,
+        todayEpochDay: today,
+        windowStatusLabel: '5G Cloud Mirror Mode',
+        isQuietNow: false,
+        freeHoursRemaining: 6,
+        canUndo: false,
+        canRedo: false,
+        undoLabel: '',
+        redoLabel: '',
+        proactiveNudge: 'Connected via Firebase 5G Cloud Sync. Keep CurveGuard open on your phone for AI Coach & live alarms.',
+        settings: {
+          dailyStudyHoursTarget: env.dailyStudyHoursTarget || 4,
+          defaultRevisionTimerMinutes: env.defaultRevisionTimerMinutes || 10,
+          survivalMode8020: !!env.survivalMode8020,
+          geminiModelId: 'gemini-4-hydrogen',
+          hasGeminiKey: false,
+          cloudSyncEnabled: true
+        },
+        subjects: env.subjects || [],
+        chapters: webChapters,
+        reviewLogs: env.reviewLogs || [],
+        impQuestions: env.impQuestions || [],
+        plannedTasks,
+        vaultTimetable,
+        todaySlots: Array.from({ length: 24 }, (_, h) => ({ hour: h, isQuiet: h < 7 || h >= 23, isOverride: false })),
+        impDays
+      };
+    }
+
+    function nextCloudId(items) {
+      return items.reduce((mx, x) => Math.max(mx, Number(x.id || 0)), 0) + 1;
+    }
+
+    function cloudComputeNextReviewMillis(baseMillis, stabilityDays, isImpChapter) {
+      const target = isImpChapter ? 0.92 : 0.85;
+      const factor = Math.pow(target, -2) - 1;
+      const daysUntil = Math.max(0.25, stabilityDays * (81 / 19) * factor);
+      return Math.round(baseMillis + daysUntil * DAY_MS);
+    }
+
+    async function cloudApplyMutation(path, payload) {
+      const cfg = getCloudConfig();
+      if (!cfg || !lastCloudEnvelope) return null;
+      const env = JSON.parse(JSON.stringify(lastCloudEnvelope));
+      const now = Date.now();
+      env.subjects = env.subjects || [];
+      env.chapters = env.chapters || [];
+      env.reviewLogs = env.reviewLogs || [];
+      env.plannedTasks = env.plannedTasks || [];
+
+      if (path === '/api/vault/log') {
+        const diff = Number(payload.difficulty || 2);
+        const initS = diff === 1 ? 2.5 : diff === 3 ? 0.8 : 1.4;
+        const day = payload.completedOnEpochDay || localEpochDayNow();
+        const studiedAt = (day * DAY_MS) + 12 * 3600000;
+        let ch = payload.chapterId ? env.chapters.find(c => c.id === payload.chapterId) : null;
+        if (!ch && payload.subjectName && payload.chapterTitle) {
+          let subj = env.subjects.find(s => s.name.toLowerCase() === payload.subjectName.trim().toLowerCase());
+          if (!subj) {
+            subj = {
+              id: nextCloudId(env.subjects),
+              name: payload.subjectName.trim(),
+              code: payload.subjectName.trim().slice(0, 6).toUpperCase(),
+              colorHex: 0xFFC59B38,
+              examDateEpochDay: null,
+              bufferDaysBeforeExam: 2,
+              isExamModeActive: false
+            };
+            env.subjects.push(subj);
+          }
+          const sameSubjCount = env.chapters.filter(c => c.subjectId === subj.id).length;
+          ch = {
+            id: nextCloudId(env.chapters),
+            subjectId: subj.id,
+            unitName: payload.unitName || 'Unit 1',
+            unitOrder: sameSubjCount + 1,
+            title: payload.chapterTitle.trim(),
+            difficulty: diff,
+            weightageScore: 70,
+            estimatedHours: 2.0,
+            inExamScope: true,
+            status: 'STUDIED',
+            stabilityDays: initS,
+            fsrsDifficulty: 5.0,
+            reviewCount: 0,
+            lastReviewedMillis: studiedAt,
+            nextReviewMillis: cloudComputeNextReviewMillis(studiedAt, initS, false),
+            isImpChapter: false,
+            impScore: 0,
+            impSummary: '',
+            quickNotes: '',
+            attachmentUrisJson: '[]'
+          };
+          env.chapters.push(ch);
+        } else if (ch) {
+          ch.difficulty = diff;
+          ch.status = 'STUDIED';
+          ch.stabilityDays = initS;
+          ch.lastReviewedMillis = studiedAt;
+          ch.nextReviewMillis = cloudComputeNextReviewMillis(studiedAt, initS, !!ch.isImpChapter);
+        } else {
+          return { ok: false, message: 'Missing chapter info', mutated: false };
+        }
+      } else if (path === '/api/vault/revise') {
+        const ch = env.chapters.find(c => c.id === payload.chapterId);
+        if (!ch) return { ok: false, message: 'Chapter not found', mutated: false };
+        const rating = Math.min(4, Math.max(1, Number(payload.recallRating || 3)));
+        const oldS = Math.max(0.5, ch.stabilityDays || 1.2);
+        const mult = rating === 1 ? 0.45 : rating === 2 ? 1.25 : rating === 3 ? 2.15 : 2.8;
+        const newS = Math.min(180, Math.max(0.5, oldS * mult));
+        const elapsed = ch.lastReviewedMillis ? Math.max(0, (now - ch.lastReviewedMillis) / DAY_MS) : 0;
+        const retBefore = Math.pow(1 + (19 / 81) * (elapsed / oldS), -0.5);
+        ch.stabilityDays = newS;
+        ch.reviewCount = Number(ch.reviewCount || 0) + 1;
+        ch.status = newS >= 21 ? 'MASTERED' : 'STUDIED';
+        ch.lastReviewedMillis = now;
+        ch.nextReviewMillis = cloudComputeNextReviewMillis(now, newS, !!ch.isImpChapter);
+        env.reviewLogs.push({
+          id: nextCloudId(env.reviewLogs),
+          chapterId: ch.id,
+          reviewedAtMillis: now,
+          durationMinutes: Number(payload.durationMinutes || 10),
+          recallRating: rating,
+          retentionBefore: retBefore,
+          stabilityAfter: newS
+        });
+      } else if (path === '/api/chapter/reset') {
+        const ch = env.chapters.find(c => c.id === payload.chapterId);
+        if (ch) {
+          ch.status = 'NOT_STARTED';
+          ch.lastReviewedMillis = null;
+          ch.nextReviewMillis = null;
+          ch.reviewCount = 0;
+          ch.stabilityDays = 1.0;
+        }
+      } else if (path === '/api/task/complete') {
+        const t = env.plannedTasks.find(x => x.id === payload.taskId);
+        if (t) t.isCompleted = true;
+      } else if (path === '/api/task/undo') {
+        const t = env.plannedTasks.find(x => x.id === payload.taskId);
+        if (t) t.isCompleted = false;
+      } else if (path === '/api/subject/add') {
+        env.subjects.push({
+          id: nextCloudId(env.subjects),
+          name: (payload.name || '').trim(),
+          code: (payload.code || '').trim(),
+          colorHex: payload.colorHex || 0xFFC59B38,
+          examDateEpochDay: null,
+          bufferDaysBeforeExam: 2,
+          isExamModeActive: false
+        });
+      } else if (path === '/api/subject/edit') {
+        const s = env.subjects.find(x => x.id === payload.subjectId);
+        if (s) {
+          s.name = (payload.name || s.name).trim();
+          s.code = (payload.code ?? s.code).trim();
+        }
+      } else if (path === '/api/subject/exam-date') {
+        const s = env.subjects.find(x => x.id === payload.subjectId);
+        if (s) {
+          s.examDateEpochDay = payload.examDateEpochDay ?? null;
+          s.bufferDaysBeforeExam = Number(payload.bufferDays ?? 2);
+          s.isExamModeActive = s.examDateEpochDay != null;
+        }
+      } else if (path === '/api/subject/delete') {
+        env.subjects = env.subjects.filter(x => x.id !== payload.subjectId);
+        const dropChIds = new Set(env.chapters.filter(c => c.subjectId === payload.subjectId).map(c => c.id));
+        env.chapters = env.chapters.filter(c => c.subjectId !== payload.subjectId);
+        env.plannedTasks = env.plannedTasks.filter(t => t.subjectId !== payload.subjectId && !dropChIds.has(t.chapterId));
+      } else if (path === '/api/chapter/add') {
+        const diff = Number(payload.difficulty || 2);
+        const initS = diff === 1 ? 2.5 : diff === 3 ? 0.8 : 1.4;
+        const studied = !!payload.studiedToday;
+        const sameSubjCount = env.chapters.filter(c => c.subjectId === payload.subjectId).length;
+        env.chapters.push({
+          id: nextCloudId(env.chapters),
+          subjectId: payload.subjectId,
+          unitName: payload.unitName || 'Unit 1',
+          unitOrder: sameSubjCount + 1,
+          title: (payload.title || '').trim(),
+          difficulty: diff,
+          weightageScore: Number(payload.weightageScore || 60),
+          estimatedHours: Number(payload.estimatedHours || 2.0),
+          inExamScope: true,
+          status: studied ? 'STUDIED' : 'NOT_STARTED',
+          stabilityDays: studied ? initS : 1.0,
+          fsrsDifficulty: 5.0,
+          reviewCount: 0,
+          lastReviewedMillis: studied ? now : null,
+          nextReviewMillis: studied ? cloudComputeNextReviewMillis(now, initS, false) : null,
+          isImpChapter: false,
+          impScore: 0,
+          impSummary: '',
+          quickNotes: '',
+          attachmentUrisJson: '[]'
+        });
+      } else if (path === '/api/chapter/edit') {
+        const ch = env.chapters.find(c => c.id === payload.chapterId);
+        if (ch) {
+          if (payload.title != null && payload.title.trim()) ch.title = payload.title.trim();
+          if (payload.unitName != null && payload.unitName.trim()) ch.unitName = payload.unitName.trim();
+          if (payload.unitOrder != null) ch.unitOrder = payload.unitOrder;
+          if (payload.weightageScore != null) ch.weightageScore = payload.weightageScore;
+          if (payload.estimatedHours != null) ch.estimatedHours = payload.estimatedHours;
+          if (payload.difficulty != null) ch.difficulty = payload.difficulty;
+          if (payload.inExamScope != null) ch.inExamScope = payload.inExamScope;
+          if (payload.isImpChapter != null) ch.isImpChapter = payload.isImpChapter;
+          if (payload.quickNotes != null) ch.quickNotes = payload.quickNotes;
+        }
+      } else if (path === '/api/chapter/delete') {
+        env.chapters = env.chapters.filter(c => c.id !== payload.chapterId);
+        env.plannedTasks = env.plannedTasks.filter(t => t.chapterId !== payload.chapterId);
+      } else if (path === '/api/deadline/add') {
+        env.deadlines = env.deadlines || [];
+        env.deadlines.push({
+          id: nextCloudId(env.deadlines),
+          subjectId: payload.subjectId ?? null,
+          title: (payload.title || '').trim(),
+          category: payload.category || 'ASSIGNMENT',
+          dueEpochDay: payload.dueEpochDay || localEpochDayNow(),
+          estimatedPrepHours: Number(payload.estimatedPrepHours || 1.5),
+          notes: payload.notes || '',
+          isCompleted: false
+        });
+      } else if (path === '/api/deadline/toggle') {
+        const dl = (env.deadlines || []).find(d => d.id === payload.deadlineId);
+        if (dl) dl.isCompleted = !dl.isCompleted;
+      } else if (path === '/api/deadline/delete') {
+        env.deadlines = (env.deadlines || []).filter(d => d.id !== payload.deadlineId);
+      } else if (path === '/api/vault/snooze') {
+        const ch = env.chapters.find(c => c.id === payload.chapterId);
+        if (ch) {
+          const base = Math.max(now, ch.nextReviewMillis || now);
+          ch.nextReviewMillis = base + Number(payload.minutes || 15) * 60000;
+        }
+      } else {
+        showToast('AI Coach, Undo/Redo & Low-Energy Roadmap Rebalance require Phone Wi-Fi/USB Sync');
+        return { ok: false, message: 'Phone Wi-Fi/USB Sync required for this action', mutated: false, reply: 'AI Coach, Undo/Redo, and Roadmap Rebalance require live Phone Wi-Fi or USB Sync.' };
+      }
+
+      env.updatedAtMillis = now;
+      env.sourceDeviceId = `web_laptop_${now}`;
+      const cleanBase = cfg.url.replace(/\/+$/, '');
+      const cleanRoom = cfg.code.replace(/[^a-zA-Z0-9_-]/g, '') || 'curveguard-main';
+      const putRes = await fetch(`${cleanBase}/curveguard/${cleanRoom}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(env)
+      });
+      if (!putRes.ok) throw new Error(`Cloud sync write failed (${putRes.status})`);
+
+      lastCloudTs = now;
+      lastCloudEnvelope = env;
+      state = convertCloudEnvelopeToWebState(env);
+      syncTransport = 'CLOUD';
+      updateSyncPill();
+      updateHeaderControls();
+      render();
+      showToast('Synced to 5G Cloud — phone will pull within 6s');
+      return { ok: true, message: 'Synced to 5G Cloud', mutated: true };
+    }
+
+    async function apiPost(path, payload = {}, timeoutMs = 25000) {
+      if (syncTransport === 'CLOUD' && lastCloudEnvelope && getCloudConfig()) {
+        return await cloudApplyMutation(path, payload);
+      }
+      const base = getServerBase();
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(`${base}${path}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        const data = await res.json();
+        if (data.message && path !== '/api/ai/chat') showToast(data.message);
+        await fetchPhoneState();
+        return data;
+      } catch (err) {
+        if (lastCloudEnvelope && getCloudConfig()) {
+          return await cloudApplyMutation(path, payload);
+        }
+        if (path !== '/api/ai/chat') {
+          showToast('Phone server unreachable — check USB/Wi-Fi Sync settings');
+          openSyncModal();
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function updateHeaderControls() {
+      const undoBtn = document.getElementById('undoBtn');
+      const redoBtn = document.getElementById('redoBtn');
+      if (!state) return;
+      undoBtn.disabled = !state.canUndo;
+      redoBtn.disabled = !state.canRedo;
+      undoBtn.title = state.undoLabel || 'Nothing to undo';
+      redoBtn.title = state.redoLabel || 'Nothing to redo';
+      if (state.settings && state.settings.geminiModelId) {
+        document.getElementById('aiModelSub').textContent = `${state.settings.geminiModelId} + Offline Fuzzy Engine`;
+      }
+      updateAlarmButtonLabel();
+    }
+
+    function updateAlarmButtonLabel() {
+      const btn = document.getElementById('alarmToggleBtn');
+      if (!btn) return;
+      btn.textContent = desktopAlarmsEnabled ? '🔔 Alarms: ON' : '🔔 Alarms: Off';
+      btn.className = desktopAlarmsEnabled ? 'btn btn-sm btn-gold' : 'btn btn-sm';
+    }
+
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx && !audioCtx) audioCtx = new Ctx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (_) {}
+    }
+
+    function playLuxuryChime() {
+      unlockAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.6);
+        });
+      } catch (_) {}
+    }
+
+    async function toggleDesktopAlarms() {
+      desktopAlarmsEnabled = !desktopAlarmsEnabled;
+      localStorage.setItem('cg_desktop_alarms', desktopAlarmsEnabled ? '1' : '0');
+      if (desktopAlarmsEnabled) {
+        unlockAudio();
+        playLuxuryChime();
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (_) {}
+        }
+        showToast('Desktop Alarms enabled — laptop will chime & notify when Vault timers hit 00:00');
+      } else {
+        showToast('Desktop Alarms muted');
+      }
+      updateAlarmButtonLabel();
+      renderAlarmBanner();
+    }
+
+    function renderAlarmBanner() {
+      const host = document.getElementById('alarmBannerHost');
+      if (!host || !state) { if (host) host.innerHTML = ''; return; }
+      const overdue = (state.chapters || []).filter(c => c.isOverdue);
+      if (!desktopAlarmsEnabled || overdue.length === 0) {
+        host.innerHTML = '';
+        return;
+      }
+      const top = overdue[0];
+      const subj = subjectById(top.subjectId);
+      const mins = (state.settings && state.settings.defaultRevisionTimerMinutes) || 10;
+      host.innerHTML = `
+        <div class="due-alarm-banner">
+          <div class="between">
+            <div>
+              <span class="badge badge-crimson">🔔 DESKTOP ALARM · ${overdue.length} CHAPTER(S) DUE</span>
+              <div class="serif" style="font-size:18px;color:var(--gold-light);margin-top:4px">${escapeHtml(subj ? subj.name + ' — ' : '')}${escapeHtml(top.title)}</div>
+              <div style="font-size:12px;color:#E5D9C3">Memory retention dropped to ${top.retentionPct}% (floor ${top.targetRetentionPct}%)</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-gold btn-sm" onclick="openWebTimerModal(${top.id})">Start ${mins}m Timer</button>
+              <button class="btn btn-sm" onclick="apiPost('/api/vault/revise', {chapterId:${top.id}, recallRating:3, durationMinutes:${mins}})">Revise Good</button>
+              <button class="btn btn-sm btn-obsidian" onclick="apiPost('/api/vault/snooze', {chapterId:${top.id}, minutes:15})">Snooze 15m</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function doUndo() { await apiPost('/api/undo', {}); }
+    async function doRedo() { await apiPost('/api/redo', {}); }
+
+    function render() {
+      const root = document.getElementById('appMain');
+      document.getElementById('modePlannerBtn').classList.toggle('active', appMode === 'PLANNER');
+      document.getElementById('modeVaultBtn').classList.toggle('active', appMode === 'VAULT');
+      document.getElementById('modePdfBtn').classList.toggle('active', appMode === 'PDF');
+
+      renderAlarmBanner();
+
+      if (!state) {
+        root.innerHTML = `
+          <div class="card-obsidian" style="text-align:center;padding:40px 24px">
+            <h2 class="serif" style="color:var(--gold-light);margin-bottom:8px">Connecting to CurveGuard...</h2>
+            <p class="muted" style="margin-bottom:16px">Make sure your phone is connected via USB ADB (<code>open-curveguard-web.ps1</code>), same Wi-Fi/Hotspot, or 5G Cloud Sync.</p>
+            <button class="btn btn-gold" onclick="openSyncModal()">Configure Connection</button>
+          </div>`;
+        return;
+      }
+
+      if (appMode === 'VAULT') {
+        root.innerHTML = renderVaultApp();
+      } else if (appMode === 'PDF') {
+        root.innerHTML = renderPdfStudyDesk();
+      } else {
+        root.innerHTML = renderPlannerApp();
+      }
+    }
+
+    function renderPlannerApp() {
+      const overdueChapters = state.chapters.filter(c => c.isOverdue);
+      const studiedCount = state.chapters.filter(c => c.status !== 'NOT_STARTED').length;
+      const masteredCount = state.chapters.filter(c => c.status === 'MASTERED').length;
+
+      let bodyHtml = '';
+      if (plannerTab === 'TODAY') bodyHtml = renderPlannerToday(overdueChapters);
+      else if (plannerTab === 'ROADMAP') bodyHtml = renderPlannerRoadmap();
+      else bodyHtml = renderPlannerSubjects();
+
+      return `
+        <div class="subnav">
+          <div class="tabs">
+            <button class="tab-pill ${plannerTab === 'TODAY' ? 'active' : ''}" onclick="setPlannerTab('TODAY')">Today Schedule</button>
+            <button class="tab-pill ${plannerTab === 'ROADMAP' ? 'active' : ''}" onclick="setPlannerTab('ROADMAP')">0→100 Roadmap</button>
+            <button class="tab-pill ${plannerTab === 'SUBJECTS' ? 'active' : ''}" onclick="setPlannerTab('SUBJECTS')">Subjects & Chapters (${state.chapters.length})</button>
+          </div>
+          <div class="row">
+            <span class="badge badge-gold">${studiedCount}/${state.chapters.length} Active</span>
+            <span class="badge badge-emerald">${masteredCount} Mastered</span>
+            <button class="btn btn-obsidian btn-sm" onclick="apiPost('/api/roadmap/rebalance')">Rebalance Roadmap</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+    }
+
+    function renderPlannerToday(overdueChapters) {
+      const todayTasks = state.plannedTasks.filter(t => t.epochDay === state.todayEpochDay);
+      const nowHour = new Date().getHours();
+
+      const slotsHtml = (state.todaySlots || []).map(slot => `
+        <div class="hour-chip ${slot.isQuiet ? 'quiet' : 'free'} ${slot.hour === nowHour ? 'now' : ''}"
+             title="${String(slot.hour).padStart(2, '0')}:00 — Click to toggle ${slot.isQuiet ? 'Free' : 'Quiet'}"
+             onclick="apiPost('/api/quiet/toggle-today', {hour:${slot.hour}, isQuiet:${!slot.isQuiet}})">
+          ${String(slot.hour).padStart(2, '0')}h<br><span style="font-size:10px;opacity:0.85">${slot.isQuiet ? 'Quiet' : 'Study'}</span>
+        </div>`).join('');
+
+      const overdueHtml = overdueChapters.length === 0
+        ? `<div class="empty-box">All tracked chapters are safely above their forgetting-curve retention floor.</div>`
+        : `<div class="grid-2">${overdueChapters.map(ch => renderChapterRevisionCard(ch, true)).join('')}</div>`;
+
+      const tasksHtml = todayTasks.length === 0
+        ? `<div class="empty-box">No study tasks scheduled for today yet. Add an exam date in Subjects or click Rebalance Roadmap.</div>`
+        : `<div class="stack">${todayTasks.map(task => renderTaskCard(task)).join('')}</div>`;
+
+      const deadlines = (state.deadlines || []).slice().sort((a, b) => Number(a.isCompleted) - Number(b.isCompleted) || a.dueEpochDay - b.dueEpochDay);
+      const deadlinesHtml = deadlines.length === 0
+        ? `<div class="empty-box">No practical labs, vivas, or assignments tracked yet. Click + Add Deadline so CurveGuard reserves prep hours automatically.</div>`
+        : `<div class="stack">${deadlines.map(dl => {
+            const subj = dl.subjectId ? subjectById(dl.subjectId) : null;
+            return `
+              <div class="card" style="padding:12px 15px;opacity:${dl.isCompleted ? 0.72 : 1}">
+                <div class="between">
+                  <div>
+                    <div class="row" style="gap:6px;margin-bottom:4px">
+                      <span class="badge badge-obsidian">${escapeHtml(dl.category)}</span>
+                      ${subj ? `<span class="badge badge-neutral">${escapeHtml(subj.name)}</span>` : ''}
+                      <span class="badge ${dl.isCompleted ? 'badge-emerald' : 'badge-gold'}">${escapeHtml(formatEpochDay(dl.dueEpochDay))} (${epochDayToDateStr(dl.dueEpochDay)})</span>
+                      <span class="badge badge-neutral">${Number(dl.estimatedPrepHours || 1.5).toFixed(1)}h prep</span>
+                    </div>
+                    <div style="font-weight:700;${dl.isCompleted ? 'text-decoration:line-through' : ''}">${escapeHtml(dl.title)}</div>
+                  </div>
+                  <div class="row">
+                    <button class="btn btn-sm ${dl.isCompleted ? '' : 'btn-gold'}" onclick="apiPost('/api/deadline/toggle', {deadlineId:${dl.id}})">${dl.isCompleted ? 'Undo' : 'Done'}</button>
+                    <button class="btn btn-sm btn-danger" onclick="apiPost('/api/deadline/delete', {deadlineId:${dl.id}})">Delete</button>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')}</div>`;
+
+      const isLowEnergy = !!state.lowEnergyToday;
+
+      return `
+        <div class="stack">
+          <div class="card-obsidian">
+            <div class="between">
+              <div>
+                <div class="row" style="gap:8px">
+                  <span class="badge badge-gold-dark">${escapeHtml(state.windowStatusLabel)}</span>
+                  ${state.distractionShieldEnabled ? `<span class="badge badge-emerald">🛡️ Shield Active · WhatsApp Safe</span>` : ''}
+                  ${isLowEnergy ? `<span class="badge badge-gold">😴 Tired Day Mode ON</span>` : ''}
+                </div>
+                <h2 class="serif" style="font-size:24px;color:var(--gold-light);margin-top:8px">Today's Study Command</h2>
+                <p class="muted" style="margin-top:4px">${escapeHtml(state.proactiveNudge)}</p>
+              </div>
+              <div class="row">
+                <button class="btn btn-sm ${isLowEnergy ? 'btn-gold' : 'btn-obsidian'}" onclick="apiPost('/api/energy/toggle-today', {enabled:${!isLowEnergy}})">${isLowEnergy ? '😴 Restore Full Plan' : '😴 Tired Day Mode'}</button>
+                <button class="btn btn-sm btn-obsidian" onclick="apiPost('/api/quiet/mute', {minutes:60})">Mute 1h</button>
+                <button class="btn btn-sm btn-obsidian" onclick="apiPost('/api/quiet/mute', {minutes:120})">Mute 2h</button>
+                <button class="btn btn-sm btn-gold" onclick="apiPost('/api/quiet/clear-mute', {})">Resume Alarms</button>
+              </div>
+            </div>
+            <div class="grid-3" style="margin-top:16px">
+              <div class="stat-card">
+                <div class="stat-value">${state.freeHoursRemaining}h</div>
+                <div class="stat-label">Free Study Hours Left Today</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${overdueChapters.length}</div>
+                <div class="stat-label">Overdue Curve Revisions</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${todayTasks.filter(t => !t.isCompleted).length}/${todayTasks.length}</div>
+                <div class="stat-label">Roadmap Tasks Remaining</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="between">
+              <div>
+                <h3 class="section-title" style="margin-bottom:2px">Today's 24-Hour Class / White-Hours Strip</h3>
+                <p class="muted">Click any hour block to override class/quiet or study time for today — updates your phone instantly.</p>
+              </div>
+            </div>
+            <div class="hours-strip">${slotsHtml}</div>
+          </div>
+
+          <div class="card">
+            <div class="between" style="margin-bottom:10px">
+              <h3 class="section-title" style="margin-bottom:0">Labs, Vivas & Assignments (${deadlines.filter(d => !d.isCompleted).length})</h3>
+              <button class="btn btn-gold btn-sm" onclick="openAddDeadlineModal()">+ Add Deadline</button>
+            </div>
+            ${deadlinesHtml}
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Critical Forgetting Curve Alerts (${overdueChapters.length})</h3>
+            ${overdueHtml}
+          </div>
+
+          <div class="card">
+            <div class="between" style="margin-bottom:10px">
+              <h3 class="section-title" style="margin-bottom:0">What To Study Today — Roadmap Plan</h3>
+              <button class="btn btn-sm" onclick="setAppMode('VAULT')">Open Vault Countdowns →</button>
+            </div>
+            ${tasksHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTaskCard(task) {
+      const ch = chapterById(task.chapterId);
+      const subj = subjectById(task.subjectId);
+      const title = ch ? `${ch.unitName}: ${ch.title}` : `Chapter #${task.chapterId}`;
+      const subjName = subj ? subj.name : 'Subject';
+      return `
+        <div class="card" style="padding:14px 16px;opacity:${task.isCompleted ? 0.78 : 1}">
+          <div class="between">
+            <div>
+              <div class="row" style="gap:6px;margin-bottom:4px">
+                <span class="badge badge-obsidian">${escapeHtml(subjName)}</span>
+                <span class="badge ${task.isImpTask ? 'badge-gold' : 'badge-neutral'}">${task.isImpTask ? '★ IMP 80/20' : escapeHtml(task.taskType)}</span>
+                <span class="badge badge-neutral">${Number(task.allocatedHours || 1).toFixed(1)}h</span>
+                ${task.isCompleted ? `<span class="badge badge-emerald">Completed</span>` : ''}
+              </div>
+              <div style="font-weight:700;font-size:15px;${task.isCompleted ? 'text-decoration:line-through' : ''}">${escapeHtml(title)}</div>
+              ${task.swapNote ? `<div class="muted" style="margin-top:3px">Note: ${escapeHtml(task.swapNote)}</div>` : ''}
+            </div>
+            <div class="row">
+              ${ch ? `<button class="btn btn-sm" onclick="openCurveModal(${ch.id})">Curve</button>` : ''}
+              ${!task.isCompleted
+                ? `<button class="btn btn-gold btn-sm" onclick="apiPost('/api/task/complete', {taskId:${task.id}})">Mark Done</button>`
+                : `<button class="btn btn-sm" onclick="apiPost('/api/task/undo', {taskId:${task.id}})">Undo Done</button>`
+              }
+              <button class="btn btn-sm btn-obsidian" onclick="openReplaceTaskModal(${task.id})">Replace & Rearrange</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlannerRoadmap() {
+      const pausedEntries = Object.entries(state.pausedSubjects || {}).filter(([_, day]) => Number(day) > state.todayEpochDay);
+      const pausedBannerHtml = pausedEntries.length === 0 ? '' : `
+        <div class="card" style="border:1.5px solid var(--gold);margin-bottom:14px">
+          <div class="between" style="margin-bottom:8px">
+            <h3 class="section-title" style="margin-bottom:0">Temporarily Paused Subjects</h3>
+            <button class="btn btn-sm btn-obsidian" onclick="apiPost('/api/subject/resume', {})">Resume All</button>
+          </div>
+          <div class="stack">
+            ${pausedEntries.map(([sid, resumeDay]) => {
+              const s = subjectById(Number(sid));
+              return `
+                <div class="between">
+                  <div><strong>${escapeHtml(s ? s.name : 'Subject #' + sid)}</strong> <span class="muted">· Resumes ${escapeHtml(formatEpochDay(Number(resumeDay)))} (${epochDayToDateStr(Number(resumeDay))})</span></div>
+                  <button class="btn btn-gold btn-sm" onclick="apiPost('/api/subject/resume', {subjectId:${Number(sid)}})">Resume</button>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      const tasks = (state.plannedTasks || []).slice().sort((a, b) => a.epochDay - b.epochDay || a.id - b.id);
+      if (tasks.length === 0) {
+        return `${pausedBannerHtml}<div class="card"><div class="empty-box">No roadmap planned yet. Set fixed exam dates on your subjects in Subjects & Chapters and click Rebalance Roadmap.</div></div>`;
+      }
+      const groups = new Map();
+      for (const t of tasks) {
+        if (!groups.has(t.epochDay)) groups.set(t.epochDay, []);
+        groups.get(t.epochDay).push(t);
+      }
+      const impSet = new Set(state.impDays || []);
+      let html = `${pausedBannerHtml}<div class="stack">`;
+      for (const [day, dayTasks] of groups.entries()) {
+        const isImpDay = impSet.has(day);
+        html += `
+          <div class="card">
+            <div class="between" style="margin-bottom:10px">
+              <div class="row">
+                <h3 class="serif" style="font-size:18px">${escapeHtml(formatEpochDay(day))}</h3>
+                <span class="muted">${epochDayToDateStr(day)}</span>
+                ${isImpDay ? `<span class="badge badge-gold">★ IMP DAY</span>` : ''}
+              </div>
+              <span class="badge badge-neutral">${dayTasks.length} session(s)</span>
+            </div>
+            <div class="stack">${dayTasks.map(t => renderTaskCard(t)).join('')}</div>
+          </div>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function renderPlannerSubjects() {
+      const subjects = state.subjects || [];
+      const activeSubj = subjects.find(s => s.id === selectedSubjectId) || subjects[0] || null;
+      if (activeSubj) selectedSubjectId = activeSubj.id;
+
+      const subjCards = subjects.map(s => {
+        const chs = state.chapters.filter(c => c.subjectId === s.id);
+        const done = chs.filter(c => c.status !== 'NOT_STARTED').length;
+        const examStr = s.examDateEpochDay ? `Exam ${epochDayToDateStr(s.examDateEpochDay)} (Buffer ${s.bufferDaysBeforeExam}d)` : 'No exam date set';
+        const isSel = activeSubj && activeSubj.id === s.id;
+        return `
+          <div class="card" style="cursor:pointer;border:${isSel ? '2px solid var(--gold)' : '1px solid var(--border-ivory)'}" onclick="selectedSubjectId=${s.id}; render()">
+            <div class="between">
+              <div>
+                <span class="badge badge-obsidian">${escapeHtml(s.code || 'SUBJ')}</span>
+                <h3 class="serif" style="font-size:18px;margin-top:6px">${escapeHtml(s.name)}</h3>
+                <div class="muted">${done}/${chs.length} studied • ${escapeHtml(examStr)}</div>
+              </div>
+              <div class="row" onclick="event.stopPropagation()">
+                <button class="btn btn-sm" onclick="openExamDateModal(${s.id})">Exam Date</button>
+                <button class="btn btn-sm" onclick="openEditSubjectModal(${s.id})">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="confirmDeleteSubject(${s.id})">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const activeChapters = activeSubj ? state.chapters.filter(c => c.subjectId === activeSubj.id).sort((a, b) => a.unitOrder - b.unitOrder || a.id - b.id) : [];
+
+      return `
+        <div class="stack">
+          <div class="between">
+            <h3 class="section-title" style="margin-bottom:0">Engineering Subjects</h3>
+            <button class="btn btn-gold" onclick="openAddSubjectModal()">+ Add Subject</button>
+          </div>
+          <div class="grid-2">${subjCards || '<div class="empty-box">No subjects yet.</div>'}</div>
+
+          ${activeSubj ? `
+            <div class="card">
+              <div class="between" style="margin-bottom:12px">
+                <div>
+                  <h3 class="serif" style="font-size:20px">${escapeHtml(activeSubj.name)} — Syllabus Chapters</h3>
+                  <div class="muted">Edit chapter weights, mark Done, or Undo accidental ticks at any time.</div>
+                </div>
+                <button class="btn btn-gold btn-sm" onclick="openAddChapterModal(${activeSubj.id})">+ Add Chapter</button>
+              </div>
+              <div class="stack">
+                ${activeChapters.length === 0 ? '<div class="empty-box">No chapters in this subject yet.</div>' : activeChapters.map(ch => `
+                  <div class="card" style="padding:14px 16px">
+                    <div class="between">
+                      <div>
+                        <div class="row" style="gap:6px;margin-bottom:4px">
+                          <span class="badge ${ch.status === 'MASTERED' ? 'badge-emerald' : ch.status === 'NOT_STARTED' ? 'badge-neutral' : 'badge-amber'}">${escapeHtml(ch.status)}</span>
+                          <span class="badge badge-neutral">${escapeHtml(ch.unitName)}</span>
+                          <span class="badge badge-neutral">${difficultyLabel(ch.difficulty)} • Wt ${ch.weightageScore} • ${ch.estimatedHours}h</span>
+                          ${ch.isImpChapter ? '<span class="badge badge-gold">★ IMP 80/20</span>' : ''}
+                          ${ch.status !== 'NOT_STARTED' ? `<span class="badge ${ch.isOverdue ? 'badge-crimson' : 'badge-emerald'}">Retention ${ch.retentionPct}%</span>` : ''}
+                        </div>
+                        <div style="font-weight:700;font-size:15px">${escapeHtml(ch.title)}</div>
+                        ${ch.quickNotes ? `<div class="muted" style="margin-top:3px">${escapeHtml(ch.quickNotes)}</div>` : ''}
+                      </div>
+                      <div class="row">
+                        ${ch.status === 'NOT_STARTED'
+                          ? `<button class="btn btn-gold btn-sm" onclick="apiPost('/api/vault/log', {chapterId:${ch.id}, difficulty:${ch.difficulty}, completedOnEpochDay:${state.todayEpochDay}})">Log Done Today</button>`
+                          : `<button class="btn btn-sm" onclick="openCurveModal(${ch.id})">Curve</button>
+                             <button class="btn btn-sm" onclick="apiPost('/api/chapter/reset', {chapterId:${ch.id}})">Undo Done</button>`
+                        }
+                        <button class="btn btn-sm" onclick="openEditChapterModal(${ch.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="confirmDeleteChapter(${ch.id})">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderVaultApp() {
+      const loggedChapters = (state.chapters || [])
+        .filter(c => c.status !== 'NOT_STARTED' && c.lastReviewedMillis != null)
+        .sort((a, b) => (a.nextReviewMillis || Number.MAX_SAFE_INTEGER) - (b.nextReviewMillis || Number.MAX_SAFE_INTEGER));
+
+      const dueCount = loggedChapters.filter(c => c.isOverdue).length;
+      const avgRet = loggedChapters.length
+        ? Math.round(loggedChapters.reduce((sum, c) => sum + c.retentionPct, 0) / loggedChapters.length)
+        : 100;
+      const nextUpcoming = loggedChapters.find(c => !c.isOverdue && c.nextReviewMillis);
+      const nextCountdown = nextUpcoming ? formatCountdown(nextUpcoming.nextReviewMillis).text : (dueCount > 0 ? 'DUE NOW' : 'Log a Chapter');
+
+      let bodyHtml = '';
+      if (vaultTab === 'COUNTDOWNS') {
+        bodyHtml = loggedChapters.length === 0
+          ? `<div class="card"><div class="empty-box">
+               <h3 class="serif" style="margin-bottom:6px;color:var(--obsidian)">Your CurveGuard Vault is Ready</h3>
+               <p class="muted" style="margin-bottom:14px">Log any chapter you finish (for example, <strong>Basic Mechanical Engineering Unit 2</strong>) and its personal Forgetting Curve countdown & revision timetable will start right away.</p>
+               <button class="btn btn-gold" onclick="openVaultLogModal()">+ Log Completed Chapter</button>
+             </div></div>`
+          : `<div class="grid-2">${loggedChapters.map(ch => renderChapterRevisionCard(ch, false)).join('')}</div>`;
+      } else {
+        const entries = state.vaultTimetable || [];
+        if (entries.length === 0) {
+          bodyHtml = `<div class="card"><div class="empty-box">No forgetting-curve revision passes yet. Log a completed chapter in Vault first.</div></div>`;
+        } else {
+          const byDay = new Map();
+          for (const e of entries) {
+            if (!byDay.has(e.epochDay)) byDay.set(e.epochDay, []);
+            byDay.get(e.epochDay).push(e);
+          }
+          bodyHtml = '<div class="stack">';
+          for (const [day, list] of byDay.entries()) {
+            bodyHtml += `
+              <div class="card">
+                <div class="between" style="margin-bottom:10px">
+                  <div class="row">
+                    <h3 class="serif" style="font-size:18px">${escapeHtml(list[0].dayLabel)}</h3>
+                    <span class="muted">${epochDayToDateStr(day)}</span>
+                  </div>
+                  <span class="badge badge-gold">${list.length} pass(es)</span>
+                </div>
+                <div class="stack">
+                  ${list.map(item => {
+                    const ch = chapterById(item.chapterId);
+                    const subj = subjectById(item.subjectId);
+                    return `
+                      <div class="card" style="padding:12px 15px">
+                        <div class="between">
+                          <div>
+                            <div class="row" style="gap:6px;margin-bottom:4px">
+                              <span class="badge badge-obsidian">${escapeHtml(subj ? subj.name : 'Subject')}</span>
+                              <span class="badge ${item.isDueOrOverdue ? 'badge-crimson' : 'badge-gold'}">Pass #${item.passNumber}</span>
+                              ${item.isImpChapter ? '<span class="badge badge-gold">★ IMP 92% Floor</span>' : ''}
+                              <span class="badge badge-neutral">Projected Retention ${item.retentionAtPassPct}%</span>
+                            </div>
+                            <div style="font-weight:700">${escapeHtml(ch ? `${ch.unitName}: ${ch.title}` : `Chapter #${item.chapterId}`)}</div>
+                          </div>
+                          <div class="row">
+                            <button class="btn btn-sm" onclick="openCurveModal(${item.chapterId})">Graph</button>
+                            <button class="btn btn-gold btn-sm" onclick="apiPost('/api/vault/revise', {chapterId:${item.chapterId}, recallRating:3, durationMinutes:${state.settings.defaultRevisionTimerMinutes || 10}})">Revise Good</button>
+                          </div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }
+          bodyHtml += '</div>';
+        }
+      }
+
+      return `
+        <div class="stack">
+          <div class="card-obsidian">
+            <div class="between">
+              <div>
+                <span class="badge badge-gold-dark">CONNECTED SUB-APP • PURE FORGETTING CURVE</span>
+                <h2 class="serif" style="font-size:26px;color:var(--gold-light);margin-top:8px">CurveGuard Vault — Completed Chapters & Countdowns</h2>
+                <p class="muted" style="margin-top:4px">Every chapter you log here runs its own individual Ebbinghaus countdown & revision timetable, synced live with your phone.</p>
+              </div>
+              <div class="row">
+                <button class="btn btn-obsidian" onclick="startWebAudioRecap()">🎧 Commute Audio Recap</button>
+                <button class="btn btn-gold" onclick="openVaultLogModal()">+ Log Completed Chapter</button>
+              </div>
+            </div>
+            ${webAudioRecap.active ? `
+              <div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(231,204,128,0.14);border:1px solid rgba(231,204,128,0.35)">
+                <div class="between">
+                  <div>
+                    <div style="font-size:11px;font-weight:700;color:var(--gold-light)">🎧 WEB AUDIO RECAP (${webAudioRecap.index + 1}/${webAudioRecap.segments.length})</div>
+                    <div style="font-weight:700;color:var(--ink-ivory)">${escapeHtml(webAudioRecap.segments[webAudioRecap.index]?.title || '')}</div>
+                  </div>
+                  <div class="row">
+                    <button class="btn btn-sm btn-obsidian" onclick="prevWebAudioRecap()">Prev</button>
+                    <button class="btn btn-sm btn-gold" onclick="toggleWebAudioRecap()">${webAudioRecap.playing ? 'Pause' : 'Resume'}</button>
+                    <button class="btn btn-sm btn-obsidian" onclick="nextWebAudioRecap()">Next</button>
+                    <button class="btn btn-sm btn-obsidian" onclick="cycleWebAudioSpeed()">${webAudioRecap.rate}x</button>
+                    <button class="btn btn-sm btn-danger" onclick="stopWebAudioRecap()">Stop</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+            <div class="grid-4" style="margin-top:16px">
+              <div class="stat-card">
+                <div class="stat-value">${loggedChapters.length}</div>
+                <div class="stat-label">Logged in Vault</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" style="color:${dueCount > 0 ? '#FCA5A5' : 'var(--gold-light)'}">${dueCount}</div>
+                <div class="stat-label">Due / Overdue Now</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${avgRet}%</div>
+                <div class="stat-label">Average Retention</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" style="font-size:18px" data-hero-countdown="${nextUpcoming ? nextUpcoming.nextReviewMillis : ''}">${escapeHtml(nextCountdown)}</div>
+                <div class="stat-label">Next Curve Trigger</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subnav" style="margin-bottom:0">
+            <div class="tabs">
+              <button class="tab-pill ${vaultTab === 'COUNTDOWNS' ? 'active' : ''}" onclick="setVaultTab('COUNTDOWNS')">Active Countdowns (${loggedChapters.length})</button>
+              <button class="tab-pill ${vaultTab === 'TIMETABLE' ? 'active' : ''}" onclick="setVaultTab('TIMETABLE')">Pure Revision Timetable</button>
+            </div>
+          </div>
+
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    function renderChapterRevisionCard(ch, compact) {
+      const subj = subjectById(ch.subjectId);
+      const cd = formatCountdown(ch.nextReviewMillis);
+      const pct = Math.max(0, Math.min(100, ch.retentionPct || 0));
+      const fillColor = pct >= ch.targetRetentionPct ? '#157347' : pct >= 70 ? '#C59B38' : '#B91C1C';
+      const defaultMins = (state.settings && state.settings.defaultRevisionTimerMinutes) || 10;
+
+      return `
+        <div class="card">
+          <div class="between" style="margin-bottom:10px">
+            <div>
+              <div class="row" style="gap:6px;margin-bottom:5px">
+                <span class="badge badge-obsidian">${escapeHtml(subj ? subj.name : 'Subject')}</span>
+                <span class="badge badge-neutral">${escapeHtml(ch.unitName)}</span>
+                <span class="badge badge-gold">Pass #${ch.reviewCount + 1} • S=${Number(ch.stabilityDays).toFixed(1)}d</span>
+                ${ch.isImpChapter ? '<span class="badge badge-gold">★ IMP</span>' : ''}
+              </div>
+              <h3 class="serif" style="font-size:18px">${escapeHtml(ch.title)}</h3>
+            </div>
+            <div class="countdown-box ${cd.due ? 'countdown-due' : 'countdown-ok'}" data-countdown-ms="${ch.nextReviewMillis || ''}">
+              <span>⏱ ${escapeHtml(cd.text)}</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <div class="between" style="margin-bottom:5px;font-size:12px">
+              <span style="font-weight:700">Live Retention: ${pct}%</span>
+              <span class="muted">Threshold: ${ch.targetRetentionPct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${fillColor}"></div>
+            </div>
+          </div>
+
+          <div class="between">
+            <div class="row" style="gap:6px">
+              <span class="muted" style="font-size:12px;font-weight:700">Revise (${defaultMins}m):</span>
+              <button class="btn btn-sm btn-danger" onclick="apiPost('/api/vault/revise', {chapterId:${ch.id}, recallRating:1, durationMinutes:${defaultMins}})">Forgot</button>
+              <button class="btn btn-sm" onclick="apiPost('/api/vault/revise', {chapterId:${ch.id}, recallRating:2, durationMinutes:${defaultMins}})">Hard</button>
+              <button class="btn btn-sm btn-gold" onclick="apiPost('/api/vault/revise', {chapterId:${ch.id}, recallRating:3, durationMinutes:${defaultMins}})">Good</button>
+              <button class="btn btn-sm" onclick="apiPost('/api/vault/revise', {chapterId:${ch.id}, recallRating:4, durationMinutes:${defaultMins}})">Easy</button>
+            </div>
+            <div class="row" style="gap:6px">
+              <button class="btn btn-sm btn-obsidian" onclick="openWebTimerModal(${ch.id})">⏱ Timer</button>
+              <button class="btn btn-sm" onclick="openCurveModal(${ch.id})">Curve Graph</button>
+              <button class="btn btn-sm" onclick="apiPost('/api/chapter/reset', {chapterId:${ch.id}})">Undo Done</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 1-second live countdown + Desktop Alarm monitor + Focus Timer ticker
+    setInterval(() => {
+      document.querySelectorAll('[data-countdown-ms]').forEach(el => {
+        const ms = Number(el.getAttribute('data-countdown-ms'));
+        if (!ms) return;
+        const cd = formatCountdown(ms);
+        el.innerHTML = `<span>⏱ ${escapeHtml(cd.text)}</span>`;
+        el.className = `countdown-box ${cd.due ? 'countdown-due' : 'countdown-ok'}`;
+      });
+      const heroCd = document.querySelector('[data-hero-countdown]');
+      if (heroCd) {
+        const ms = Number(heroCd.getAttribute('data-hero-countdown'));
+        if (ms) heroCd.textContent = formatCountdown(ms).text;
+      }
+      if (desktopAlarmsEnabled && state && state.chapters) {
+        const now = Date.now();
+        for (const ch of state.chapters) {
+          if (ch.status !== 'NOT_STARTED' && ch.nextReviewMillis && ch.nextReviewMillis <= now) {
+            const lastAlert = alertedDueMap.get(ch.id) || 0;
+            if (now - lastAlert > 600000) {
+              alertedDueMap.set(ch.id, now);
+              playLuxuryChime();
+              if ('Notification' in window && Notification.permission === 'granted') {
+                const subj = subjectById(ch.subjectId);
+                try {
+                  new Notification('CurveGuard Revision Due!', {
+                    body: `${subj ? subj.name + ' — ' : ''}${ch.title} crossed its retention floor.`,
+                    tag: `cg_due_${ch.id}`
+                  });
+                } catch (_) {}
+              }
+              renderAlarmBanner();
+            }
+          }
+        }
+      }
+      if (webTimer.active && webTimer.running && !webTimer.showGate) {
+        if (webTimer.remainingSec > 0) {
+          webTimer.remainingSec -= 1;
+          const mm = String(Math.floor(webTimer.remainingSec / 60)).padStart(2, '0');
+          const ss = String(webTimer.remainingSec % 60).padStart(2, '0');
+          document.title = `⏱ ${mm}:${ss} · CurveGuard`;
+          const modalClock = document.getElementById('webTimerClock');
+          if (modalClock) modalClock.textContent = `${mm}:${ss}`;
+          const deskClock = document.getElementById('deskTimerClock');
+          if (deskClock) deskClock.textContent = `${mm}:${ss}`;
+        }
+        if (webTimer.remainingSec <= 0) {
+          webTimer.running = false;
+          webTimer.showGate = true;
+          playLuxuryChime();
+          document.title = '🔔 Time Up · CurveGuard';
+          const modalEl = document.getElementById('webTimerClock');
+          if (modalEl) openWebTimerModal(webTimer.chapterId);
+          else if (appMode === 'PDF') render();
+        }
+      }
+    }, 1000);
+
+    // Modals
+    function openModal(html) {
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function openVaultLogModal() {
+      if (!state) return;
+      const unstartedOrAll = state.chapters.slice().sort((a, b) => (a.status === 'NOT_STARTED' ? -1 : 1));
+      const todayStr = epochDayToDateStr(state.todayEpochDay || localEpochDayNow());
+      const options = unstartedOrAll.map(c => {
+        const s = subjectById(c.subjectId);
+        return `<option value="${c.id}">${escapeHtml((s ? s.name : 'Subj') + ' — ' + c.unitName + ': ' + c.title + (c.status !== 'NOT_STARTED' ? ' (Already logged)' : ''))}</option>`;
+      }).join('');
+
+      openModal(`
+        <div class="between" style="margin-bottom:14px">
+          <h3 class="serif" style="font-size:21px">Log Completed Chapter to Vault</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <div class="tabs" style="margin-bottom:14px">
+          <button class="tab-pill active" id="vModeExistBtn" onclick="toggleVaultLogMode(false)">Pick Existing Chapter</button>
+          <button class="tab-pill" id="vModeNewBtn" onclick="toggleVaultLogMode(true)">Create New Subject / Chapter</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitVaultLogModal();">
+          <input type="hidden" id="vLogCreateNew" value="0" />
+          <div id="vExistingBox">
+            <div class="form-field">
+              <label>Select Chapter</label>
+              <select id="vChapterId">${options}</select>
+            </div>
+          </div>
+          <div id="vNewBox" style="display:none">
+            <div class="form-field">
+              <label>Subject Name</label>
+              <input id="vSubjName" placeholder="e.g. Basic Mechanical Engineering" />
+            </div>
+            <div class="form-field">
+              <label>Unit / Module</label>
+              <input id="vUnitName" value="Unit 2" />
+            </div>
+            <div class="form-field">
+              <label>Chapter Title</label>
+              <input id="vChTitle" placeholder="e.g. Steam Boilers & Turbines" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-field">
+              <label>Completed On Date</label>
+              <input type="date" id="vDateStr" value="${todayStr}" required />
+            </div>
+            <div class="form-field">
+              <label>Difficulty</label>
+              <select id="vDiff">
+                <option value="1">Easy</option>
+                <option value="2" selected>Medium</option>
+                <option value="3">Hard</option>
+              </select>
+            </div>
+          </div>
+          <div class="between" style="margin-top:8px">
+            <span class="muted">Starts pure forgetting-curve countdown immediately.</span>
+            <button type="submit" class="btn btn-gold">Start Countdown</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function toggleVaultLogMode(isNew) {
+      document.getElementById('vLogCreateNew').value = isNew ? '1' : '0';
+      document.getElementById('vExistingBox').style.display = isNew ? 'none' : 'block';
+      document.getElementById('vNewBox').style.display = isNew ? 'block' : 'none';
+      document.getElementById('vModeExistBtn').classList.toggle('active', !isNew);
+      document.getElementById('vModeNewBtn').classList.toggle('active', isNew);
+    }
+
+    async function submitVaultLogModal() {
+      const isNew = document.getElementById('vLogCreateNew').value === '1';
+      const completedOnEpochDay = dateStrToEpochDay(document.getElementById('vDateStr').value);
+      const difficulty = Number(document.getElementById('vDiff').value || 2);
+      if (isNew) {
+        const subjectName = document.getElementById('vSubjName').value.trim();
+        const unitName = document.getElementById('vUnitName').value.trim() || 'Unit 1';
+        const chapterTitle = document.getElementById('vChTitle').value.trim();
+        if (!subjectName || !chapterTitle) { showToast('Enter both subject name and chapter title'); return; }
+        await apiPost('/api/vault/log', { subjectName, unitName, chapterTitle, difficulty, completedOnEpochDay });
+      } else {
+        const chapterId = Number(document.getElementById('vChapterId').value);
+        if (!chapterId) { showToast('No chapter selected'); return; }
+        await apiPost('/api/vault/log', { chapterId, difficulty, completedOnEpochDay });
+      }
+      closeModal();
+      setAppMode('VAULT');
+    }
+
+    function openCurveModal(chapterId) {
+      const ch = chapterById(chapterId);
+      if (!ch) return;
+      const subj = subjectById(ch.subjectId);
+      openModal(`
+        <div class="between" style="margin-bottom:10px">
+          <div>
+            <span class="badge badge-obsidian">${escapeHtml(subj ? subj.name : 'Subject')}</span>
+            <h3 class="serif" style="font-size:20px;margin-top:6px">${escapeHtml(ch.title)} — Forgetting Curve</h3>
+          </div>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <p class="muted" style="margin-bottom:12px">Stability S = ${Number(ch.stabilityDays).toFixed(1)} days • Target Floor = ${ch.targetRetentionPct}% • Current Retention = ${ch.retentionPct}%</p>
+        <div class="card-obsidian" style="padding:14px">
+          <canvas id="curveCanvas" width="500" height="230"></canvas>
+        </div>
+      `);
+      drawForgettingCurveCanvas(ch);
+    }
+
+    function drawForgettingCurveCanvas(ch) {
+      const canvas = document.getElementById('curveCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const padL = 42, padR = 16, padT = 18, padB = 32;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(231, 204, 128, 0.16)';
+      ctx.lineWidth = 1;
+      [0.25, 0.5, 0.75, 1].forEach(r => {
+        const y = padT + (1 - r) * ph;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillStyle = '#BDB3A0';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(`${Math.round(r * 100)}%`, 6, y + 4);
+      });
+
+      const s = Math.max(0.5, ch.stabilityDays || 1);
+      const maxDays = Math.max(10, Math.min(45, s * 2.5));
+      const target = (ch.targetRetentionPct || 85) / 100;
+
+      // Target dashed floor
+      const ty = padT + (1 - target) * ph;
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#E7CC80';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(w - padR, ty); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#E7CC80';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(`Target ${Math.round(target * 100)}%`, w - 82, ty - 6);
+
+      // Decay curve
+      ctx.strokeStyle = '#C59B38';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const t = (i / 80) * maxDays;
+        const ret = Math.pow(1 + (19 / 81) * (t / s), -0.5);
+        const x = padL + (t / maxDays) * pw;
+        const y = padT + (1 - ret) * ph;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Current elapsed point
+      const elapsed = ch.lastReviewedMillis ? Math.max(0, Math.min(maxDays, (Date.now() - ch.lastReviewedMillis) / DAY_MS)) : 0;
+      const curRet = Math.pow(1 + (19 / 81) * (elapsed / s), -0.5);
+      const cx = padL + (elapsed / maxDays) * pw;
+      const cy = padT + (1 - curRet) * ph;
+      ctx.fillStyle = curRet < target ? '#F87171' : '#34D399';
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+
+      // X axis labels
+      ctx.fillStyle = '#CFC6B4';
+      ctx.fillText('Day 0', padL, h - 10);
+      ctx.fillText(`Day ${Math.round(maxDays / 2)}`, padL + pw / 2 - 16, h - 10);
+      ctx.fillText(`Day ${Math.round(maxDays)}`, w - 50, h - 10);
+    }
+
+    function openReplaceTaskModal(taskId) {
+      const task = state.plannedTasks.find(t => t.id === taskId);
+      const orig = task ? chapterById(task.chapterId) : null;
+      const opts = state.chapters
+        .filter(c => !orig || c.id !== orig.id)
+        .map(c => {
+          const s = subjectById(c.subjectId);
+          return `<option value="${c.id}">${escapeHtml((s ? s.name : 'Subj') + ' — ' + c.unitName + ': ' + c.title)}</option>`;
+        }).join('');
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Replace & Auto-Rearrange</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <p class="muted" style="margin-bottom:12px">Studying another chapter instead of <strong>${escapeHtml(orig ? orig.title : 'this chapter')}</strong>? Pick it below to rearrange your entire roadmap automatically.</p>
+        <form onsubmit="event.preventDefault(); submitReplaceTask(${taskId});">
+          <div class="form-field">
+            <label>Chapter You Are Studying Instead</label>
+            <select id="repChId">${opts}</select>
+          </div>
+          <label class="row" style="margin-bottom:8px;cursor:pointer">
+            <input type="checkbox" id="repDone" /> <span>Mark replaced chapter as already done (starts curve)</span>
+          </label>
+          <label class="row" style="margin-bottom:12px;cursor:pointer">
+            <input type="checkbox" id="repEasy" /> <span>Mark replaced chapter Easy (longer interval)</span>
+          </label>
+          <div class="form-field">
+            <label>Reason / Note</label>
+            <input id="repNote" placeholder="e.g. Studying Physics Ch 2 right now" />
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Replace & Rearrange Schedule</button>
+        </form>
+      `);
+    }
+
+    async function submitReplaceTask(taskId) {
+      const replacementChapterId = Number(document.getElementById('repChId').value);
+      const markOriginalDone = document.getElementById('repDone').checked;
+      const markOriginalEasy = document.getElementById('repEasy').checked;
+      const note = document.getElementById('repNote').value.trim();
+      await apiPost('/api/task/replace', { taskId, replacementChapterId, markOriginalDone, markOriginalEasy, note });
+      closeModal();
+    }
+
+    function openAddSubjectModal() {
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Add Subject</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitAddSubject();">
+          <div class="form-field"><label>Subject Name</label><input id="sName" required placeholder="e.g. Engineering Mathematics" /></div>
+          <div class="form-field"><label>Short Code</label><input id="sCode" placeholder="e.g. EM1" /></div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Create Subject</button>
+        </form>
+      `);
+    }
+
+    async function submitAddSubject() {
+      const name = document.getElementById('sName').value.trim();
+      const code = document.getElementById('sCode').value.trim();
+      if (!name) return;
+      await apiPost('/api/subject/add', { name, code });
+      closeModal();
+    }
+
+    function openEditSubjectModal(subjectId) {
+      const s = subjectById(subjectId);
+      if (!s) return;
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Edit Subject</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitEditSubject(${subjectId});">
+          <div class="form-field"><label>Subject Name</label><input id="esName" value="${escapeHtml(s.name)}" required /></div>
+          <div class="form-field"><label>Short Code</label><input id="esCode" value="${escapeHtml(s.code)}" /></div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Save Changes</button>
+        </form>
+      `);
+    }
+
+    async function submitEditSubject(subjectId) {
+      const name = document.getElementById('esName').value.trim();
+      const code = document.getElementById('esCode').value.trim();
+      if (!name) return;
+      await apiPost('/api/subject/edit', { subjectId, name, code });
+      closeModal();
+    }
+
+    function openExamDateModal(subjectId) {
+      const s = subjectById(subjectId);
+      if (!s) return;
+      const dStr = s.examDateEpochDay ? epochDayToDateStr(s.examDateEpochDay) : epochDayToDateStr((state.todayEpochDay || localEpochDayNow()) + 21);
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Fixed Exam Date — ${escapeHtml(s.name)}</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitExamDate(${subjectId});">
+          <div class="form-field"><label>Exam Date</label><input type="date" id="exDate" value="${dStr}" required /></div>
+          <div class="form-field"><label>Final Revision Buffer Days</label><input type="number" id="exBuf" min="0" max="14" value="${s.bufferDaysBeforeExam ?? 2}" /></div>
+          <div class="row">
+            <button type="submit" class="btn btn-gold" style="flex:1;justify-content:center">Save & Build 0→100 Roadmap</button>
+            <button type="button" class="btn btn-danger" onclick="clearExamDate(${subjectId})">Clear Date</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function submitExamDate(subjectId) {
+      const examDateEpochDay = dateStrToEpochDay(document.getElementById('exDate').value);
+      const bufferDays = Number(document.getElementById('exBuf').value || 2);
+      await apiPost('/api/subject/exam-date', { subjectId, examDateEpochDay, bufferDays });
+      closeModal();
+    }
+
+    async function clearExamDate(subjectId) {
+      await apiPost('/api/subject/exam-date', { subjectId, examDateEpochDay: null, bufferDays: 2 });
+      closeModal();
+    }
+
+    async function confirmDeleteSubject(subjectId) {
+      const s = subjectById(subjectId);
+      if (confirm(`Delete "${s ? s.name : 'subject'}" and all its chapters? (Can be undone via Undo)`)) {
+        await apiPost('/api/subject/delete', { subjectId });
+      }
+    }
+
+    function openAddChapterModal(subjectId) {
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Add Chapter</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitAddChapter(${subjectId});">
+          <div class="form-field"><label>Unit / Module</label><input id="acUnit" value="Unit 1" /></div>
+          <div class="form-field"><label>Chapter Title</label><input id="acTitle" required placeholder="e.g. Kinematics & Newton's Laws" /></div>
+          <div class="grid-3">
+            <div class="form-field"><label>Difficulty</label><select id="acDiff"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></div>
+            <div class="form-field"><label>Weightage (10-100)</label><input type="number" id="acWt" min="10" max="100" value="70" /></div>
+            <div class="form-field"><label>Hours</label><input type="number" step="0.5" id="acHrs" min="0.5" max="10" value="2.0" /></div>
+          </div>
+          <label class="row" style="margin-bottom:12px;cursor:pointer">
+            <input type="checkbox" id="acDoneToday" /> <span>Already studied today (start curve countdown)</span>
+          </label>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Add Chapter</button>
+        </form>
+      `);
+    }
+
+    async function submitAddChapter(subjectId) {
+      await apiPost('/api/chapter/add', {
+        subjectId,
+        unitName: document.getElementById('acUnit').value.trim() || 'Unit 1',
+        title: document.getElementById('acTitle').value.trim(),
+        difficulty: Number(document.getElementById('acDiff').value || 2),
+        weightageScore: Number(document.getElementById('acWt').value || 70),
+        estimatedHours: Number(document.getElementById('acHrs').value || 2),
+        studiedToday: document.getElementById('acDoneToday').checked
+      });
+      closeModal();
+    }
+
+    function openEditChapterModal(chapterId) {
+      const ch = chapterById(chapterId);
+      if (!ch) return;
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Edit Chapter</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitEditChapter(${chapterId});">
+          <div class="form-field"><label>Unit Name</label><input id="ecUnit" value="${escapeHtml(ch.unitName)}" /></div>
+          <div class="form-field"><label>Chapter Title</label><input id="ecTitle" value="${escapeHtml(ch.title)}" required /></div>
+          <div class="grid-3">
+            <div class="form-field"><label>Difficulty</label><select id="ecDiff">
+              <option value="1" ${ch.difficulty === 1 ? 'selected' : ''}>Easy</option>
+              <option value="2" ${ch.difficulty === 2 ? 'selected' : ''}>Medium</option>
+              <option value="3" ${ch.difficulty === 3 ? 'selected' : ''}>Hard</option>
+            </select></div>
+            <div class="form-field"><label>Weightage</label><input type="number" id="ecWt" min="10" max="100" value="${ch.weightageScore}" /></div>
+            <div class="form-field"><label>Hours</label><input type="number" step="0.5" id="ecHrs" min="0.5" max="10" value="${ch.estimatedHours}" /></div>
+          </div>
+          <label class="row" style="margin-bottom:8px;cursor:pointer">
+            <input type="checkbox" id="ecImp" ${ch.isImpChapter ? 'checked' : ''} /> <span>Mark as 80/20 High-Impact ★ IMP Chapter</span>
+          </label>
+          <div class="form-field"><label>Quick Notes</label><textarea id="ecNotes" rows="3">${escapeHtml(ch.quickNotes || '')}</textarea></div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Save Chapter</button>
+        </form>
+      `);
+    }
+
+    async function submitEditChapter(chapterId) {
+      await apiPost('/api/chapter/edit', {
+        chapterId,
+        unitName: document.getElementById('ecUnit').value.trim(),
+        title: document.getElementById('ecTitle').value.trim(),
+        difficulty: Number(document.getElementById('ecDiff').value),
+        weightageScore: Number(document.getElementById('ecWt').value),
+        estimatedHours: Number(document.getElementById('ecHrs').value),
+        isImpChapter: document.getElementById('ecImp').checked,
+        quickNotes: document.getElementById('ecNotes').value
+      });
+      closeModal();
+    }
+
+    async function confirmDeleteChapter(chapterId) {
+      const ch = chapterById(chapterId);
+      if (confirm(`Delete chapter "${ch ? ch.title : ''}"?`)) {
+        await apiPost('/api/chapter/delete', { chapterId });
+      }
+    }
+
+    function openSyncModal() {
+      const baseVal = localStorage.getItem('cg_server_base') || '';
+      const cloudUrlVal = localStorage.getItem('cg_cloud_url') || (state && state.settings ? state.settings.cloudSyncUrl : '') || '';
+      const cloudCodeVal = localStorage.getItem('cg_cloud_code') || (state && state.settings ? state.settings.cloudSyncCode : '') || 'curveguard-main';
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Phone ↔ Laptop Live Sync</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <p class="muted" style="margin-bottom:12px">
+          For instant <strong>USB / Wi-Fi</strong> live sync, run <code>open-curveguard-web.ps1</code> or open <code>http://&lt;phone-ip&gt;:8787</code> shown in CurveGuard Settings on your phone.
+        </p>
+        <form onsubmit="event.preventDefault(); saveSyncModal();">
+          <div class="form-field">
+            <label>Phone Server URL (leave blank if opened directly from Phone Server)</label>
+            <input id="syncBaseIn" value="${escapeHtml(baseVal)}" placeholder="e.g. http://192.168.1.42:8787 or http://localhost:8787" />
+          </div>
+          <div class="form-field">
+            <label>Optional 5G Cloud Sync (Firebase RTDB URL)</label>
+            <input id="syncCloudUrlIn" value="${escapeHtml(cloudUrlVal)}" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+          </div>
+          <div class="form-field">
+            <label>Cloud Room Code</label>
+            <input id="syncCloudCodeIn" value="${escapeHtml(cloudCodeVal)}" placeholder="curveguard-main" />
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Save & Reconnect</button>
+        </form>
+      `);
+    }
+
+    async function saveSyncModal() {
+      localStorage.setItem('cg_server_base', document.getElementById('syncBaseIn').value.trim().replace(/\/+$/, ''));
+      localStorage.setItem('cg_cloud_url', document.getElementById('syncCloudUrlIn').value.trim().replace(/\/+$/, ''));
+      localStorage.setItem('cg_cloud_code', document.getElementById('syncCloudCodeIn').value.trim() || 'curveguard-main');
+      closeModal();
+      await initConnection();
+    }
+
+    // AI Coach Drawer
+    function toggleAiDrawer() {
+      document.getElementById('aiDrawer').classList.toggle('open');
+      renderAiMessages();
+    }
+
+    function renderAiMessages() {
+      const box = document.getElementById('aiMessages');
+      box.innerHTML = aiHistory.map((m, idx) => `
+        <div class="ai-bubble ${m.role}">
+          <div>${escapeHtml(m.text)}</div>
+          ${m.role === 'bot' && idx > 0 ? `
+            <div class="row" style="margin-top:7px;gap:6px">
+              ${m.model ? `<span class="badge badge-gold-dark">${escapeHtml(m.model)}</span>` : ''}
+              <button class="btn btn-sm btn-obsidian" onclick="replyAgainLastAi()">Reply Again</button>
+              ${m.mutated ? `<button class="btn btn-sm btn-gold" onclick="undoLastAi()">Undo Change</button>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendAiInput() {
+      const inp = document.getElementById('aiInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      sendAiPrompt(txt);
+    }
+
+    async function sendAiPrompt(message, opts = {}) {
+      lastAiUserPrompt = message;
+      aiHistory.push({ role: 'user', text: message });
+      const thinkingItem = { role: 'bot', text: 'Thinking...', model: 'Working' };
+      aiHistory.push(thinkingItem);
+      renderAiMessages();
+      try {
+        const res = await apiPost('/api/ai/chat', {
+          message,
+          forceAlternative: !!opts.forceAlternative,
+          undoPreviousMutation: !!opts.undoPreviousMutation
+        }, 25000);
+        const idx = aiHistory.indexOf(thinkingItem);
+        if (idx !== -1) aiHistory.splice(idx, 1);
+        aiHistory.push({
+          role: 'bot',
+          text: res.reply || res.message || 'Done.',
+          model: res.message || 'CurveGuard AI',
+          mutated: !!res.mutated
+        });
+      } catch (err) {
+        const idx = aiHistory.indexOf(thinkingItem);
+        if (idx !== -1) aiHistory.splice(idx, 1);
+        const msg = err && err.name === 'AbortError'
+          ? 'AI request timed out after 25s — check Gemini API key or Wi-Fi and try again.'
+          : 'Connect your Phone Server via Wi-Fi or USB ADB to run CurveGuard AI commands.';
+        aiHistory.push({ role: 'bot', text: msg, model: 'Timeout / Offline' });
+      }
+      renderAiMessages();
+    }
+
+    function replyAgainLastAi() {
+      if (!lastAiUserPrompt) return;
+      sendAiPrompt(lastAiUserPrompt, { forceAlternative: true, undoPreviousMutation: true });
+    }
+
+    async function undoLastAi() {
+      await doUndo();
+      aiHistory.push({ role: 'bot', text: 'Undid the last AI schedule change cleanly.' });
+      renderAiMessages();
+    }
+
+    async function initConnection() {
+      try {
+        await fetchPhoneState();
+        startSse();
+      } catch (_) {
+        syncTransport = 'OFFLINE';
+        updateSyncPill();
+        await tryCloudPull();
+        render();
+      }
+    }
+
+    cloudPollTimer = setInterval(() => {
+      if (syncTransport !== 'SSE') tryCloudPull();
+    }, 5000);
+
+    initConnection();
+
+    // --- Split-Screen PDF Study Desk ---
+    function renderPdfStudyDesk() {
+      const chapters = state.chapters || [];
+      if (!pdfChapterId || !chapters.some(c => c.id === pdfChapterId)) {
+        pdfChapterId = chapters[0] ? chapters[0].id : null;
+      }
+      const ch = chapterById(pdfChapterId);
+      const subj = ch ? subjectById(ch.subjectId) : null;
+      const defaultMins = (state.settings && state.settings.defaultRevisionTimerMinutes) || 10;
+      const chQs = ch ? (state.impQuestions || []).filter(q => q.chapterId === ch.id) : [];
+
+      const chOpts = chapters.map(c => {
+        const s = subjectById(c.subjectId);
+        return `<option value="${c.id}" ${c.id === pdfChapterId ? 'selected' : ''}>${escapeHtml((s ? s.name : 'Subj') + ' — ' + c.unitName + ': ' + c.title)}</option>`;
+      }).join('');
+
+      const tMins = webTimer.active && webTimer.chapterId === (ch ? ch.id : -1)
+        ? webTimer.remainingSec
+        : defaultMins * 60;
+      const tStr = `${String(Math.floor(tMins / 60)).padStart(2, '0')}:${String(tMins % 60).padStart(2, '0')}`;
+
+      return `
+        <div class="pdf-desk-grid">
+          <div class="card pdf-viewer-shell">
+            <div class="between" style="margin-bottom:10px">
+              <div>
+                <h3 class="serif" style="font-size:19px">Private Local PDF Reader</h3>
+                <div class="muted">${localPdfName ? `Viewing: ${escapeHtml(localPdfName)}` : 'Zero upload — reads directly from your laptop disk.'}</div>
+              </div>
+              <label class="btn btn-gold btn-sm" style="cursor:pointer">
+                Choose PDF
+                <input type="file" accept="application/pdf,.pdf" style="display:none" onchange="handlePdfFileSelect(this.files[0])" />
+              </label>
+            </div>
+            ${localPdfUrl
+              ? `<iframe src="${localPdfUrl}" style="flex:1;width:100%;border:1px solid var(--border-ivory);border-radius:14px;background:#fff"></iframe>`
+              : `<div class="pdf-drop-zone" id="pdfDropZone"
+                   ondragover="event.preventDefault(); this.classList.add('dragover')"
+                   ondragleave="this.classList.remove('dragover')"
+                   ondrop="event.preventDefault(); this.classList.remove('dragover'); if(event.dataTransfer.files[0]) handlePdfFileSelect(event.dataTransfer.files[0]);"
+                   onclick="this.parentElement.querySelector('input[type=file]').click()">
+                   <div class="serif" style="font-size:20px;color:var(--obsidian);margin-bottom:8px">Drop Any Engineering Book / Notes PDF Here</div>
+                   <p class="muted">Click to pick a file from your laptop and study side-by-side with live Vault timers, quick notes & PYQ questions.</p>
+                 </div>`
+            }
+          </div>
+
+          <div class="card stack" style="max-height:78vh;overflow-y:auto">
+            <div class="form-field" style="margin-bottom:4px">
+              <label>Linked Chapter</label>
+              <select onchange="pdfChapterId = Number(this.value); render();">${chOpts || '<option>No chapters yet</option>'}</select>
+            </div>
+
+            ${ch ? `
+              <div class="card-obsidian" style="padding:14px 16px">
+                <div class="between">
+                  <div>
+                    <div style="font-size:11px;color:var(--gold-light);font-weight:700">${escapeHtml(subj ? subj.name : '')} · ${ch.status !== 'NOT_STARTED' ? ch.retentionPct + '% Retention' : 'Not Logged'}</div>
+                    <div id="deskTimerClock" style="font-size:28px;font-weight:800;color:var(--gold-light);font-variant-numeric:tabular-nums">${tStr}</div>
+                  </div>
+                  <div class="row">
+                    <button class="btn btn-gold btn-sm" onclick="startOrToggleDeskTimer(${ch.id})">${webTimer.active && webTimer.chapterId === ch.id && webTimer.running ? 'Pause' : 'Start Timer'}</button>
+                    <button class="btn btn-sm btn-obsidian" onclick="adjustWebTimer(300)">+5m</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label>Formula Sheet & Quick Notes (Syncs Live to Phone)</label>
+                <textarea id="deskNotesArea" rows="6" placeholder="Write key formulas, theorems, derivations...">${escapeHtml(ch.quickNotes || '')}</textarea>
+                <div class="between" style="margin-top:6px">
+                  <button class="btn btn-sm" onclick="openCurveModal(${ch.id})">Curve Graph</button>
+                  <button class="btn btn-gold btn-sm" onclick="saveDeskNotes(${ch.id})">Save Notes to Phone</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;margin-bottom:6px">Top 80/20 IMP Questions (${chQs.length})</div>
+                ${chQs.length === 0 ? '<div class="muted">No IMP questions linked to this chapter yet.</div>' : chQs.slice(0, 5).map(q => `
+                  <div class="card" style="padding:8px 10px;margin-bottom:6px;font-size:12px">
+                    <strong>${q.estimatedMarks ? `[${q.estimatedMarks}M] ` : ''}</strong>${escapeHtml(q.questionText)}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;margin-bottom:6px">Complete Study & Update Curve</div>
+                <div class="row">
+                  <button class="btn btn-sm btn-danger" onclick="completeDeskRevision(${ch.id}, 1)">Forgot</button>
+                  <button class="btn btn-sm" onclick="completeDeskRevision(${ch.id}, 2)">Hard</button>
+                  <button class="btn btn-sm btn-gold" onclick="completeDeskRevision(${ch.id}, 3)">Good</button>
+                  <button class="btn btn-sm btn-obsidian" onclick="completeDeskRevision(${ch.id}, 4)">Easy</button>
+                </div>
+              </div>
+            ` : '<div class="empty-box">Add a subject & chapter in Planner App or Vault first.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePdfFileSelect(file) {
+      if (!file) return;
+      if (localPdfUrl) URL.revokeObjectURL(localPdfUrl);
+      localPdfUrl = URL.createObjectURL(file);
+      localPdfName = file.name;
+      render();
+    }
+
+    async function saveDeskNotes(chapterId) {
+      const notes = document.getElementById('deskNotesArea')?.value ?? '';
+      await apiPost('/api/chapter/edit', { chapterId, quickNotes: notes });
+    }
+
+    async function completeDeskRevision(chapterId, rating) {
+      const mins = (state.settings && state.settings.defaultRevisionTimerMinutes) || 10;
+      webTimer.active = false;
+      webTimer.running = false;
+      document.title = 'CurveGuard — Planner & Vault';
+      await apiPost('/api/vault/revise', { chapterId, recallRating: rating, durationMinutes: mins });
+    }
+
+    function startOrToggleDeskTimer(chapterId) {
+      unlockAudio();
+      const mins = (state.settings && state.settings.defaultRevisionTimerMinutes) || 10;
+      if (!webTimer.active || webTimer.chapterId !== chapterId) {
+        webTimer = { active: true, chapterId, remainingSec: mins * 60, running: true, showGate: false };
+      } else {
+        webTimer.running = !webTimer.running;
+      }
+      render();
+    }
+
+    function adjustWebTimer(deltaSec) {
+      if (!webTimer.active) return;
+      webTimer.remainingSec = Math.max(60, webTimer.remainingSec + deltaSec);
+      render();
+    }
+
+    function openWebTimerModal(chapterId) {
+      const ch = chapterById(chapterId);
+      if (!ch) return;
+      unlockAudio();
+      const mins = (state.settings && state.settings.defaultRevisionTimerMinutes) || 10;
+      if (!webTimer.active || webTimer.chapterId !== chapterId) {
+        webTimer = { active: true, chapterId, remainingSec: mins * 60, running: true, showGate: false };
+      }
+      const mm = String(Math.floor(webTimer.remainingSec / 60)).padStart(2, '0');
+      const ss = String(webTimer.remainingSec % 60).padStart(2, '0');
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <div>
+            <span class="badge badge-obsidian">LAPTOP FOCUS TIMER</span>
+            <h3 class="serif" style="font-size:20px;margin-top:6px">${escapeHtml(ch.title)}</h3>
+          </div>
+          <button class="btn btn-sm" onclick="closeWebTimerModal()">Close</button>
+        </div>
+        <div class="card-obsidian" style="text-align:center;padding:24px;margin-bottom:14px">
+          <div id="webTimerClock" style="font-size:48px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums">${mm}:${ss}</div>
+          <div class="row" style="justify-content:center;margin-top:12px">
+            <button class="btn btn-sm btn-obsidian" onclick="webTimer.remainingSec=Math.max(60,webTimer.remainingSec-300); openWebTimerModal(${chapterId})">-5m</button>
+            <button class="btn btn-sm btn-gold" onclick="webTimer.running=!webTimer.running; openWebTimerModal(${chapterId})">${webTimer.running ? 'Pause' : 'Resume'}</button>
+            <button class="btn btn-sm btn-obsidian" onclick="webTimer.remainingSec+=300; openWebTimerModal(${chapterId})">+5m</button>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:8px">Finish & Update Forgetting Curve:</div>
+        <div class="row">
+          <button class="btn btn-danger" onclick="finishWebTimer(${chapterId}, 1)">Forgot</button>
+          <button class="btn" onclick="finishWebTimer(${chapterId}, 2)">Hard</button>
+          <button class="btn btn-gold" onclick="finishWebTimer(${chapterId}, 3)">Good</button>
+          <button class="btn btn-obsidian" onclick="finishWebTimer(${chapterId}, 4)">Easy</button>
+        </div>
+      `);
+    }
+
+    function closeWebTimerModal() {
+      webTimer.running = false;
+      webTimer.active = false;
+      document.title = 'CurveGuard — Planner & Vault';
+      closeModal();
+    }
+
+    async function finishWebTimer(chapterId, rating) {
+      const mins = (state.settings && state.settings.defaultRevisionTimerMinutes) || 10;
+      closeWebTimerModal();
+      await apiPost('/api/vault/revise', { chapterId, recallRating: rating, durationMinutes: mins });
+    }
+
+    // --- Labs / Vivas / Assignment Deadlines Modal ---
+    function openAddDeadlineModal() {
+      const todayStr = epochDayToDateStr((state && state.todayEpochDay) || localEpochDayNow());
+      const subjOpts = `<option value="">General / All Subjects</option>` +
+        (state.subjects || []).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:20px">Add Lab, Viva or Assignment</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitAddDeadlineModal();">
+          <div class="form-field"><label>Title</label><input id="dlTitle" required placeholder="e.g. BME Steam Lab File" /></div>
+          <div class="grid-2">
+            <div class="form-field"><label>Category</label><select id="dlCat">
+              <option value="LAB">LAB</option>
+              <option value="VIVA">VIVA</option>
+              <option value="ASSIGNMENT" selected>ASSIGNMENT</option>
+              <option value="QUIZ">QUIZ</option>
+            </select></div>
+            <div class="form-field"><label>Subject</label><select id="dlSubj">${subjOpts}</select></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-field"><label>Due Date</label><input type="date" id="dlDate" value="${todayStr}" required /></div>
+            <div class="form-field"><label>Prep Hours</label><input type="number" step="0.5" min="0.5" max="8" id="dlHrs" value="1.5" /></div>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Save & Rebalance Roadmap</button>
+        </form>
+      `);
+    }
+
+    async function submitAddDeadlineModal() {
+      const title = document.getElementById('dlTitle').value.trim();
+      const category = document.getElementById('dlCat').value;
+      const subjVal = document.getElementById('dlSubj').value;
+      const subjectId = subjVal ? Number(subjVal) : null;
+      const dueEpochDay = dateStrToEpochDay(document.getElementById('dlDate').value);
+      const estimatedPrepHours = Number(document.getElementById('dlHrs').value || 1.5);
+      if (!title) return;
+      await apiPost('/api/deadline/add', { title, category, subjectId, dueEpochDay, estimatedPrepHours });
+      closeModal();
+    }
+
+    // --- Printable Luxury PDF Exports ---
+    function openExportPdfModal() {
+      openModal(`
+        <div class="between" style="margin-bottom:12px">
+          <h3 class="serif" style="font-size:21px">Export Luxury Printable PDF</h3>
+          <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+        <p class="muted" style="margin-bottom:14px">Opens your browser's Print / Save-as-PDF sheet cleanly formatted on crisp white paper with your latest phone data.</p>
+        <div class="stack">
+          <button class="btn btn-gold" onclick="exportLuxuryPdf('ROADMAP')">1. 0→100 Exam Roadmap + Deadlines (PDF)</button>
+          <button class="btn btn-obsidian" onclick="exportLuxuryPdf('VAULT')">2. Vault Forgetting-Curve Timetable (PDF)</button>
+          <button class="btn" onclick="exportLuxuryPdf('IMP')">3. 80/20 IMP Questions & Quick Notes Booklet (PDF)</button>
+        </div>
+      `);
+    }
+
+    function exportLuxuryPdf(kind) {
+      if (!state) return;
+      closeModal();
+      const sheet = document.getElementById('printSheet');
+      const nowStr = new Date().toLocaleString();
+      let inner = `<div class="print-hdr"><h1>CurveGuard — ${kind === 'ROADMAP' ? '0→100 Exam Roadmap' : kind === 'VAULT' ? 'Vault Forgetting-Curve Timetable' : '80/20 IMP & Formula Booklet'}</h1><div>Generated ${escapeHtml(nowStr)}</div></div>`;
+      if (kind === 'ROADMAP') {
+        const deadlines = (state.deadlines || []).filter(d => !d.isCompleted);
+        if (deadlines.length) {
+          inner += `<div class="print-sec"><h2>Labs, Vivas & Assignments</h2>${deadlines.map(d => `<div class="print-row"><strong>[${escapeHtml(d.category)}] ${escapeHtml(d.title)}</strong> — Due ${epochDayToDateStr(d.dueEpochDay)} (${d.estimatedPrepHours}h)</div>`).join('')}</div>`;
+        }
+        const byDay = new Map();
+        (state.plannedTasks || []).forEach(t => { if (!byDay.has(t.epochDay)) byDay.set(t.epochDay, []); byDay.get(t.epochDay).push(t); });
+        for (const [day, list] of byDay.entries()) {
+          inner += `<div class="print-sec"><h3>${escapeHtml(formatEpochDay(day))} (${epochDayToDateStr(day)})</h3>${list.map(t => {
+            const ch = chapterById(t.chapterId); const s = subjectById(t.subjectId);
+            return `<div class="print-row">[${t.isCompleted ? 'DONE' : 'TODO'}] <strong>${escapeHtml(s ? s.name : '')}</strong> — ${escapeHtml(ch ? ch.unitName + ': ' + ch.title : '')} (${t.allocatedHours}h)</div>`;
+          }).join('')}</div>`;
+        }
+      } else if (kind === 'VAULT') {
+        (state.vaultTimetable || []).forEach(v => {
+          const ch = chapterById(v.chapterId); const s = subjectById(v.subjectId);
+          inner += `<div class="print-row"><strong>${escapeHtml(v.dayLabel)} (${epochDayToDateStr(v.epochDay)})</strong> — ${escapeHtml(s ? s.name : '')}: ${escapeHtml(ch ? ch.title : '')} (Pass #${v.passNumber}, Est. Retention ${v.retentionAtPassPct}%)</div>`;
+        });
+      } else {
+        (state.subjects || []).forEach(s => {
+          const chs = (state.chapters || []).filter(c => c.subjectId === s.id);
+          inner += `<div class="print-sec"><h2>${escapeHtml(s.name)}</h2>${chs.map(c => {
+            const qs = (state.impQuestions || []).filter(q => q.chapterId === c.id);
+            return `<div class="print-row"><strong>${escapeHtml(c.unitName)}: ${escapeHtml(c.title)}</strong> ${c.isImpChapter ? '[IMP]' : ''}${c.quickNotes ? `<br>Notes: ${escapeHtml(c.quickNotes)}` : ''}${qs.map(q => `<br>• Q: ${escapeHtml(q.questionText)}`).join('')}</div>`;
+          }).join('')}</div>`;
+        });
+      }
+      sheet.innerHTML = inner;
+      setTimeout(() => window.print(), 120);
+    }
+
+    // --- Web Speech Audio Recap ---
+    function startWebAudioRecap() {
+      if (!('speechSynthesis' in window) || !state) {
+        showToast('Web Speech synthesis unavailable in this browser');
+        return;
+      }
+      const logged = (state.chapters || [])
+        .filter(c => c.status !== 'NOT_STARTED')
+        .sort((a, b) => Number(b.isOverdue) - Number(a.isOverdue) || Number(b.isImpChapter) - Number(a.isImpChapter) || a.retentionPct - b.retentionPct)
+        .slice(0, 8);
+      if (!logged.length) {
+        showToast('Log at least one completed chapter in Vault first');
+        return;
+      }
+      const segments = logged.map((ch, i) => {
+        const s = subjectById(ch.subjectId);
+        const qs = (state.impQuestions || []).filter(q => q.chapterId === ch.id).slice(0, 2);
+        let text = `Chapter ${i + 1} of ${logged.length}. ${s ? s.name : 'Subject'}, ${ch.unitName}: ${ch.title}. Current retention ${ch.retentionPct} percent. `;
+        if (ch.quickNotes) text += `Notes: ${ch.quickNotes.slice(0, 260)}. `;
+        qs.forEach((q, qi) => { text += `Important question ${qi + 1}: ${q.questionText}. `; });
+        return { title: `${ch.unitName}: ${ch.title}`, text };
+      });
+      webAudioRecap = { active: true, playing: true, index: 0, rate: webAudioRecap.rate || 1.0, segments };
+      speakWebSegment(0);
+      render();
+    }
+
+    function speakWebSegment(idx) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      if (idx >= webAudioRecap.segments.length || idx < 0) {
+        stopWebAudioRecap();
+        return;
+      }
+      webAudioRecap.index = idx;
+      webAudioRecap.playing = true;
+      const utt = new SpeechSynthesisUtterance(webAudioRecap.segments[idx].text);
+      utt.rate = webAudioRecap.rate || 1.0;
+      utt.onend = () => {
+        if (webAudioRecap.active && webAudioRecap.playing) {
+          const nxt = webAudioRecap.index + 1;
+          if (nxt < webAudioRecap.segments.length) {
+            speakWebSegment(nxt);
+            render();
+          } else {
+            webAudioRecap.playing = false;
+            render();
+          }
+        }
+      };
+      window.speechSynthesis.speak(utt);
+    }
+
+    function toggleWebAudioRecap() {
+      if (!webAudioRecap.active) return;
+      if (webAudioRecap.playing) {
+        window.speechSynthesis.cancel();
+        webAudioRecap.playing = false;
+      } else {
+        speakWebSegment(webAudioRecap.index);
+      }
+      render();
+    }
+
+    function nextWebAudioRecap() {
+      if (!webAudioRecap.active) return;
+      speakWebSegment(Math.min(webAudioRecap.segments.length - 1, webAudioRecap.index + 1));
+      render();
+    }
+
+    function prevWebAudioRecap() {
+      if (!webAudioRecap.active) return;
+      speakWebSegment(Math.max(0, webAudioRecap.index - 1));
+      render();
+    }
+
+    function cycleWebAudioSpeed() {
+      const rates = [0.9, 1.0, 1.25, 1.5];
+      const next = rates[(rates.indexOf(webAudioRecap.rate) + 1) % rates.length];
+      webAudioRecap.rate = next;
+      if (webAudioRecap.active && webAudioRecap.playing) speakWebSegment(webAudioRecap.index);
+      render();
+    }
+
+    function stopWebAudioRecap() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      webAudioRecap.active = false;
+      webAudioRecap.playing = false;
+      render();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Obsidian hourglass / countdown ring with champagne gold curve -->
+    <path
+        android:fillColor="#121217"
+        android:pathData="M36,30 L72,30 L57,54 L72,78 L36,78 L51,54 Z" />
+    <path
+        android:pathData="M34,30 L74,30"
+        android:strokeColor="#C59B38"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M34,78 L74,78"
+        android:strokeColor="#C59B38"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#E7CC80"
+        android:pathData="M54,48 A4.5,4.5 0 1,0 54,57 A4.5,4.5 0 1,0 54,48 Z" />
+</vector>

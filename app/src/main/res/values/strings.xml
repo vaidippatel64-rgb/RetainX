@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">CurveGuard</string>
+    <string name="widget_name">CurveGuard Study Radar</string>
+    <string name="widget_description">Shows today\'s IMP chapters and decaying memory retention bars.</string>
+</resources>
