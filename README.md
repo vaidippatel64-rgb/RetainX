@@ -204,6 +204,16 @@ When Google's servers are temporarily busy (`503`), RetainX uses cancellable tim
 
 ---
 
+## Author
+
+**Vaidip kumar Patel** — First-year Electrical Engineering student at **L.D. College of Engineering (LDCE), Ahmedabad**. Built to solve real exam prep, forgetting-curve revision, and study consistency challenges faced by engineering students.
+
+- GitHub: [@vaidippatel64-rgb](https://github.com/vaidippatel64-rgb)
+- Email: [vaidippatel64@gmail.com](mailto:vaidippatel64@gmail.com)
+- Feedback & Bugs: [Open an Issue](https://github.com/vaidippatel64-rgb/RetainX/issues)
+
+---
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
