@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="CurveGuard Banner" width="100%" />
+<img src="docs/assets/banner.svg" alt="RetainX Banner" width="100%" />
 
 <br />
 
 <p>
-  <a href="https://github.com/vaidippatel64-rgb/curveguard/releases/latest">
+  <a href="https://github.com/vaidippatel64-rgb/RetainX/releases/latest">
     <img src="https://img.shields.io/badge/Release-v1.1.0-D4AF37?style=for-the-badge&logo=android&logoColor=white&labelColor=161513" alt="Release v1.1.0" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Android%20%2B%20Web-161513?style=for-the-badge&logo=googlechrome&logoColor=F0CF72" alt="Platform" />
@@ -34,9 +34,11 @@
 
 ## Download & Install
 
-Grab the latest signed APK from [**GitHub Releases (v1.1.0)**](https://github.com/vaidippatel64-rgb/curveguard/releases/latest).
+Grab the latest signed APK from [**GitHub Releases (v1.1.0)**](https://github.com/vaidippatel64-rgb/RetainX/releases/latest).
 
-> **Note about Android download warnings:** Chrome and Android show *"File might be harmful"* for **every** `.apk` downloaded outside the Google Play Store. CurveGuard is open source and requests alarm/overlay/usage-stats permissions only for its reminder alarms, floating AI orb, and distraction shield. Tap **Download anyway**, then **More details → Install anyway** if Play Protect asks.
+> **Note about Android download warnings:** Chrome and Android show *"File might be harmful"* for **every** `.apk` downloaded outside the Google Play Store. RetainX is open source and requests alarm/overlay/usage-stats permissions only for its reminder alarms, floating AI orb, and distraction shield. Tap **Download anyway**, then **More details → Install anyway** if Play Protect asks.
+>
+> *The v1.1.0 APK asset is still labeled `CurveGuard` on the launcher icon (`com.curveguard.app`); the next app build will carry the RetainX display name.*
 
 Each student gets a **fresh, private local database** — insert your own exam dates, syllabus PDFs, PYQ PDFs, and (optionally) your own free Google AI Studio API key in **Settings**.
 
@@ -49,11 +51,11 @@ Each student gets a **fresh, private local database** — insert your own exam d
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/screenshots/web-vault.png" alt="CurveGuard Vault Web View" />
+      <img src="docs/screenshots/web-vault.png" alt="RetainX Vault Web View" />
       <br /><sub><b>Vault App</b> — Per-chapter forgetting-curve countdowns, average retention &amp; revision timetable</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshots/web-pdf-desk.png" alt="CurveGuard Private PDF Study Desk" />
+      <img src="docs/screenshots/web-pdf-desk.png" alt="RetainX Private PDF Study Desk" />
       <br /><sub><b>PDF Study Desk</b> — Private local PDF reader, live study timer &amp; synced formula sheet</sub>
     </td>
   </tr>
@@ -62,7 +64,7 @@ Each student gets a **fresh, private local database** — insert your own exam d
 ### Android App
 
 <div align="center">
-  <img src="docs/screenshots/android-subject-detail.png" alt="CurveGuard Android Subject Detail" width="320" />
+  <img src="docs/screenshots/android-subject-detail.png" alt="RetainX Android Subject Detail" width="320" />
   <br /><sub><b>Subject Detail &amp; Exam Mode</b> — Fixed exam date buffer, Syllabus PDF, PYQ 80/20 analyzer, weightage tags &amp; Undo support</sub>
 </div>
 
@@ -70,14 +72,14 @@ Each student gets a **fresh, private local database** — insert your own exam d
 
 ## Features
 
-| Area | What CurveGuard Does |
+| Area | What RetainX Does |
 | :--- | :--- |
 | **Dual-App Workspace** | Switch cleanly between **Planner App** (*what to study today → exam day*) and **Vault App** (*completed chapters with independent Ebbinghaus countdowns & revision timetable*). |
-| **Exam-Compressed Forgetting Curve** | Set a fixed exam date per subject and CurveGuard compresses revision intervals while protecting your final buffer days. |
+| **Exam-Compressed Forgetting Curve** | Set a fixed exam date per subject and RetainX compresses revision intervals while protecting your final buffer days. |
 | **0 → 100 Multi-Subject Roadmap** | Upload syllabus & PYQ PDFs to generate a balanced daily roadmap across all subjects, prioritized by **80/20 IMP weightage**. |
 | **Level 3 Strong Reminders** | Full-screen ringing alarms, boot recovery, customizable revision timer (default 10 min, adjustable), and distraction shield with **WhatsApp emergency allowlist**. |
 | **Hourly Quiet / Class Hours** | Edit your daily/hourly class and sleep schedule on the fly so alarms never disturb lectures. |
-| **CurveGuard AI Coach** | Supports **Gemini 4 Hydrogen** (default), **Gemini 4 Neon**, **Gemini 3.8 Flash**, and fast fallback to **Gemini 3.5 Flash-Lite** + offline fuzzy matcher. Say things like *"physics ch 1 done"*, *"replace bme ch 1"*, or *"pause PPS for 3–4 days"* to mutate your schedule directly. |
+| **RetainX AI Coach** | Supports **Gemini 4 Hydrogen** (default), **Gemini 4 Neon**, **Gemini 3.8 Flash**, and fast fallback to **Gemini 3.5 Flash-Lite** + offline fuzzy matcher. Say things like *"physics ch 1 done"*, *"replace bme ch 1"*, or *"pause PPS for 3–4 days"* to mutate your schedule directly. |
 | **Full Edit, Undo & Redo** | Undo accidental ticks, swap today's chapter with another and auto-rearrange the schedule, and edit/delete subjects or chapters anytime. |
 | **Phone ↔ Laptop Live Sync** | Built-in local HTTP server (`port 8787`) over USB (`adb forward`) or Wi-Fi so changes on your phone and laptop update live, plus optional Firebase cloud sync. |
 | **Private PDF Study Desk** | Open engineering textbooks/notes locally in the browser with zero uploads, side-by-side timers, notes, and recall rating (`Forgot / Hard / Good / Easy`). |
@@ -120,8 +122,8 @@ flowchart LR
 ### Run Tests & Build Debug APK
 
 ```bash
-git clone https://github.com/vaidippatel64-rgb/curveguard.git
-cd curveguard
+git clone https://github.com/vaidippatel64-rgb/RetainX.git
+cd RetainX
 
 # Run unit tests
 ./gradlew testDebugUnitTest
@@ -159,13 +161,13 @@ With your phone connected via USB and USB debugging enabled:
 .\open-curveguard-web.ps1
 ```
 
-Or open `http://<phone-ip>:8787` shown inside CurveGuard **Settings** on the same Wi-Fi/hotspot.
+Or open `http://<phone-ip>:8787` shown inside RetainX **Settings** on the same Wi-Fi/hotspot.
 
 ---
 
 ## Gemini AI Model Support
 
-CurveGuard uses Google AI Studio's `generateContent` REST API with your own encrypted API key:
+RetainX uses Google AI Studio's `generateContent` REST API with your own encrypted API key:
 
 | Model | Role | Notes |
 | :--- | :--- | :--- |
@@ -174,7 +176,7 @@ CurveGuard uses Google AI Studio's `generateContent` REST API with your own encr
 | `gemini-3.8-flash` | Selectable | Included in fallback chain |
 | `gemini-3.5-flash-lite` | Fast Fallback | `thinkingLevel: minimal` for instant interactive chat replies |
 
-When Google's servers are temporarily busy (`503`), CurveGuard uses cancellable timeouts and automatically falls back to the next healthy model (or its offline fuzzy intent engine) so chat never hangs on *"Thinking..."*.
+When Google's servers are temporarily busy (`503`), RetainX uses cancellable timeouts and automatically falls back to the next healthy model (or its offline fuzzy intent engine) so chat never hangs on *"Thinking..."*.
 
 ---
 
