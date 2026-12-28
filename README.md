@@ -21,11 +21,11 @@
 </p>
 
 <p>
-  <a href="#-download--install">Download APK</a> •
-  <a href="#-screenshots">Screenshots</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-architecture">Architecture</a> •
-  <a href="#-build-from-source">Build from Source</a>
+  <a href="#download--install">Download APK</a> •
+  <a href="#screenshots">Screenshots</a> •
+  <a href="#features">Features</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#build-from-source">Build from Source</a>
 </p>
 
 </div>
